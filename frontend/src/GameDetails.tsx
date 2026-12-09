@@ -105,7 +105,7 @@ export default function GameDetails({
 
 function Overview({ game }: { game: Game }) {
   return (
-    <section className="panel overflow-hidden rounded-xl border border-line bg-surface shadow-lg shadow-black/10 lg:flex lg:items-start">
+    <section className="panel overflow-hidden rounded-xl border border-line bg-surface lg:flex lg:items-start">
       {/* Steam's header art at its own 460×215 shape, never cropped: the text
           beside it may be taller, so the art stays at the top. */}
       <div className="aspect-[460/215] shrink-0 bg-raised lg:w-[460px]">
@@ -270,7 +270,7 @@ function Tags({ values, label }: { values: string[]; label: string }) {
   return (
     <ul aria-label={label} className="flex flex-wrap gap-1">
       {values.map((v) => (
-        <li key={v} className="rounded-full bg-raised px-2 py-0.5 text-xs text-muted">
+        <li key={v} className="rounded-sm bg-raised px-2 py-0.5 text-xs text-muted">
           {v}
         </li>
       ))}
@@ -357,7 +357,7 @@ function DeveloperGameCard({ game }: { game: DeveloperGame }) {
   return (
     <a
       {...link}
-      className={`group flex h-full flex-col overflow-hidden panel rounded-lg border bg-surface transition hover:border-line-strong ${
+      className={`group flex h-full flex-col overflow-hidden panel rounded-lg border bg-surface transition-colors hover:border-line-strong ${
         game.owned ? "owned-card border-accent" : "border-line"
       }`}
     >
@@ -379,7 +379,7 @@ function DeveloperGameCard({ game }: { game: DeveloperGame }) {
         )}
       </div>
       <div className="flex flex-1 flex-col gap-0.5 p-2.5">
-        <span className="truncate text-sm font-medium tracking-tight group-hover:text-link" title={game.name}>
+        <span className="truncate text-sm font-medium group-hover:text-link" title={game.name}>
           {game.name}
           {!game.owned && <span className="sr-only"> (not in your library, opens the store in a new tab)</span>}
         </span>

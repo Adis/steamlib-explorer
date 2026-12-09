@@ -112,7 +112,7 @@ export default function GamesTable({ games, sort, descending, onSort }: Props) {
   };
 
   return (
-    <div className="overflow-x-auto panel rounded-xl border border-line bg-surface/40 shadow-lg shadow-black/10">
+    <div className="overflow-x-auto panel rounded-xl border border-line bg-surface/40">
       <table className="w-full text-sm">
         <caption className="sr-only">Your games. Column headers with a button sort the table.</caption>
         <thead className="border-b border-line bg-surface label-caps text-left text-faint">
@@ -185,7 +185,7 @@ function NameCell({ game }: { game: Game }) {
         <div className="h-[37px] w-[80px] shrink-0 rounded bg-raised" />
       )}
       <div className="min-w-0 flex-1">
-        <a href={gameHref(game.appid)} className="font-medium tracking-tight hover:text-link">
+        <a href={gameHref(game.appid)} className="font-medium transition-colors hover:text-link">
           {game.name}
         </a>
         {isNewRelease(game) && <NewBadge game={game} className="ml-2 align-[0.1em] leading-none" />}

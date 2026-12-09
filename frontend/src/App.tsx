@@ -67,7 +67,7 @@ export default function App() {
   }, [page]);
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_80%_40%_at_50%_-10%,color-mix(in_oklab,var(--color-accent)_var(--glow),transparent),transparent)]">
+    <div className="min-h-screen">
       {/* First thing the Tab key reaches: jumps past the header and filters. */}
       <a
         href={me.data && !subpage ? "#games" : "#main"}
@@ -82,7 +82,7 @@ export default function App() {
       >
         {me.data && !subpage ? "Skip to games" : "Skip to content"}
       </a>
-      <header className="app-header sticky top-0 z-10 border-b border-line bg-canvas/80 backdrop-blur">
+      <header className="app-header sticky top-0 z-10 border-b border-line bg-canvas">
         <div className="mx-auto flex h-14 max-w-[1536px] items-center justify-between px-4">
           <h1>
             <a href="#" className="flex items-center gap-2.5">
@@ -205,7 +205,7 @@ function UserBadge({ user }: { user: User }) {
 
 function SignIn() {
   return (
-    <section className="mx-auto mt-16 max-w-xl panel rounded-xl border border-line bg-surface p-10 text-center shadow-xl shadow-black/20">
+    <section className="mx-auto mt-16 max-w-xl panel rounded-xl border border-line bg-surface p-10 text-center">
       <Logo className="mx-auto mb-5 h-12 w-12" />
       <h2 className="page-title text-2xl">Explore your Steam library</h2>
       <p className="mt-2 text-muted">

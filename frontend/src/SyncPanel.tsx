@@ -30,7 +30,7 @@ export default function SyncPanel() {
   }, [queryClient, run?.status, run?.games_seen]);
 
   return (
-    <section className="panel rounded-xl border border-line bg-surface px-5 py-4 shadow-lg shadow-black/10">
+    <section className="panel rounded-xl border border-line bg-surface px-5 py-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="heading">Your library</h2>
@@ -120,11 +120,11 @@ function Progress({ run }: { run: SyncRun }) {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
-        className="h-1.5 overflow-hidden rounded-full bg-raised"
+        className="h-1.5 overflow-hidden rounded-sm bg-raised"
       >
         <div
-          className={`h-full rounded-full transition-all ${run.status === "error" ? "bg-warn" : "bg-accent"}`}
-          style={{ width: `${pct}%` }}
+          className={`h-full origin-left transition-transform duration-300 ${run.status === "error" ? "bg-warn" : "bg-accent"}`}
+          style={{ transform: `scaleX(${pct / 100})` }}
         />
       </div>
       <p className="mt-2 flex flex-wrap justify-between gap-x-4 text-sm tabular-nums text-muted">
