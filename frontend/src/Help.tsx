@@ -43,7 +43,7 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
           If neither is true, Steam answers with an empty library and the sync
           stops with a message about it. Signing in through Steam doesn't change
           this: sign-in only tells the app who you are, it gives no access to
-          your library. <em>Friends only</em> counts as private here.
+          your library. <strong>Friends only</strong> counts as private here.
         </p>
       </Section>
 
@@ -85,7 +85,7 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
           Steam always shows a key's owner their own library, whatever their
           privacy settings. So if you run your own copy of the app with your own
           key, your profile and game details can stay private, even on{" "}
-          <em>Friends only</em> or <em>Private</em>.
+          <strong>Friends only</strong> or <strong>Private</strong>.
         </p>
         <ol className="list-decimal space-y-1 pl-6">
           <li>

@@ -21,7 +21,7 @@ function GameCard({ game }: { game: Game }) {
   return (
     <a
       href={gameHref(game.appid)}
-      className="group flex h-full flex-col overflow-hidden panel rounded-xl border border-line bg-surface shadow-lg shadow-black/10 transition duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-black/30"
+      className="group flex h-full flex-col overflow-hidden panel rounded-xl border border-line bg-surface transition-[translate,box-shadow,border-color] duration-150 hover:border-line-strong"
     >
       <div className="relative aspect-[460/215] overflow-hidden bg-raised">
         {game.header_image && (
@@ -29,7 +29,7 @@ function GameCard({ game }: { game: Game }) {
             src={game.header_image}
             alt=""
             loading="lazy"
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            className="h-full w-full object-cover"
           />
         )}
         {game.playtime_2weeks_minutes > 0 && (
@@ -41,7 +41,7 @@ function GameCard({ game }: { game: Game }) {
       </div>
 
       <div className="flex flex-1 flex-col p-3">
-        <h3 className="truncate font-medium tracking-tight group-hover:text-link" title={game.name}>
+        <h3 className="truncate font-medium group-hover:text-link" title={game.name}>
           {game.name}
         </h3>
         <Rating game={game} />
@@ -92,7 +92,7 @@ function Genres({ game }: { game: Game }) {
   if (game.genres.length === 0) return null;
   const shown = game.genres.slice(0, MAX_GENRES);
   const more = game.genres.length - shown.length;
-  const tag = "min-w-0 truncate rounded-full bg-raised px-2 py-0.5 text-[0.6875rem] text-muted";
+  const tag = "min-w-0 truncate rounded-sm bg-raised px-2 py-0.5 text-[0.6875rem] text-muted";
   return (
     <ul className="flex gap-1 border-t border-line pt-2.5" title={game.genres.join(", ")}>
       {shown.map((g) => (

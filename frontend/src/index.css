@@ -129,7 +129,6 @@
   --color-warn-bg: #fffbeb;
   --color-warn-line: #fcd34d;
   --color-warn-fg: #92400e;
-  --glow: 5%;
   --hard-shadow: #c4cad4;
 }
 
@@ -168,7 +167,6 @@
   --color-warn-bg: #000000;
   --color-warn-line: #fdba74;
   --color-warn-fg: #ffffff;
-  --glow: 0%;
 }
 
 :root[data-theme="hc-light"] {
@@ -195,7 +193,6 @@
   --color-warn-bg: #ffffff;
   --color-warn-line: #8a3a00;
   --color-warn-fg: #000000;
-  --glow: 0%;
 }
 
 /*
@@ -291,14 +288,11 @@
   --color-warn-bg: #aa0000;
   --color-warn-line: #ffffff;
   --color-warn-fg: #ffffff;
-  --glow: 0%;
 }
 
 @layer base {
   :root {
     color-scheme: dark;
-    /* Strength of the accent glow behind the header. */
-    --glow: 14%;
     /* Small capitals labels (.label-caps) and the offset shadow behind
        panels (see "Hard shadows" below). Themes override these. */
     --label-weight: 500;
@@ -349,7 +343,6 @@
   .heading {
     font-family: var(--font-heading);
     font-weight: 600;
-    letter-spacing: -0.01em;
   }
 
   /* Page titles (Settings, Help...): the one place besides the app title
@@ -609,7 +602,7 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  /* No card lift, cover zoom or button press. */
+  /* No card lift or button press. */
   .btn-action:active,
   .group:hover,
   .group:hover * {
