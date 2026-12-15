@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Ref } from "react";
 import type { Game } from "./api.ts";
 import { CloseIcon, NextIcon, PreviousIcon } from "./icons.tsx";
 
@@ -17,16 +17,36 @@ export default function Screenshots({ game }: { game: Game }) {
   const strip = useRef<HTMLUListElement>(null);
   const [canScroll, setCanScroll] = useState({ back: false, forward: false });
   const [open, setOpen] = useState<number | null>(null);
+  const backButton = useRef<HTMLButtonElement>(null);
+  const forwardButton = useRef<HTMLButtonElement>(null);
+  // Set when the focused scroll button is about to go away (the strip
+  // reached its end): focus then moves to the other one.
+  const refocus = useRef<"back" | "forward" | null>(null);
 
   // Which way the strip can still scroll; checked on scroll and resize.
   const update = useCallback(() => {
     const el = strip.current;
     if (!el) return;
-    setCanScroll({
+    const next = {
       back: el.scrollLeft > 1,
       forward: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
-    });
+    };
+    const focused = document.activeElement;
+    if (focused === forwardButton.current && !next.forward) refocus.current = "back";
+    else if (focused === backButton.current && !next.back) refocus.current = "forward";
+    setCanScroll(next);
   }, []);
+  // A keyboard user scrolling to the end would otherwise lose focus with the
+  // button, back to the top of the page.
+  useLayoutEffect(() => {
+    const to = refocus.current;
+    if (!to) return;
+    refocus.current = null;
+    const other = to === "back" ? backButton.current : forwardButton.current;
+    const buttons = strip.current?.querySelectorAll("button");
+    // Neither button left (the strip no longer scrolls): the screenshot at that end.
+    (other ?? (to === "back" ? buttons?.[buttons.length - 1] : buttons?.[0]))?.focus();
+  }, [canScroll]);
   useEffect(() => {
     const el = strip.current;
     if (!el) return;
@@ -63,10 +83,10 @@ export default function Screenshots({ game }: { game: Game }) {
         ))}
       </ul>
       {canScroll.back && (
-        <StripButton side="left" label="Scroll screenshots back" onClick={() => scroll(-1)} />
+        <StripButton ref={backButton} side="left" label="Scroll screenshots back" onClick={() => scroll(-1)} />
       )}
       {canScroll.forward && (
-        <StripButton side="right" label="Scroll screenshots forward" onClick={() => scroll(1)} />
+        <StripButton ref={forwardButton} side="right" label="Scroll screenshots forward" onClick={() => scroll(1)} />
       )}
       {open !== null && (
         <Preview
@@ -74,8 +94,9 @@ export default function Screenshots({ game }: { game: Game }) {
           index={open}
           onIndex={setOpen}
           onClose={() => {
-            // Keep the last one viewed in sight in the strip.
-            strip.current?.children[open]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+            // Focus (and so scroll into sight) the last one viewed, not the
+            // one the preview was opened from, so Tab carries on from there.
+            strip.current?.children[open]?.querySelector("button")?.focus();
             setOpen(null);
           }}
         />
@@ -84,10 +105,21 @@ export default function Screenshots({ game }: { game: Game }) {
   );
 }
 
-function StripButton({ side, label, onClick }: { side: "left" | "right"; label: string; onClick: () => void }) {
+function StripButton({
+  ref,
+  side,
+  label,
+  onClick,
+}: {
+  ref: Ref<HTMLButtonElement>;
+  side: "left" | "right";
+  label: string;
+  onClick: () => void;
+}) {
   const Icon = side === "left" ? PreviousIcon : NextIcon;
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onClick}
       aria-label={label}
