@@ -28,6 +28,8 @@ export type SyncStatus = {
     with_reviews: number;
     unavailable: number;
     failed: number;
+    played: number; // games with any playtime
+    playtime_minutes: number; // total across the library
   };
 };
 

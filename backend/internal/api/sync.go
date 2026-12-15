@@ -47,6 +47,9 @@ type libraryStatsJSON struct {
 	WithReviews int64 `json:"with_reviews"`
 	Unavailable int64 `json:"unavailable"`
 	Failed      int64 `json:"failed"`
+	Played      int64 `json:"played"` // games with any playtime
+	// Total playtime across the library, in minutes.
+	PlaytimeMinutes int64 `json:"playtime_minutes"`
 }
 
 type syncStatusJSON struct {
@@ -103,6 +106,7 @@ func syncStatus(q SyncQueries) http.HandlerFunc {
 		out.Stats = libraryStatsJSON{
 			Games: stats.Games, WithDetails: stats.WithDetails, WithReviews: stats.WithReviews,
 			Unavailable: stats.Unavailable, Failed: stats.Failed,
+			Played: stats.Played, PlaytimeMinutes: stats.PlaytimeMinutes,
 		}
 		writeJSON(w, http.StatusOK, out)
 	}
