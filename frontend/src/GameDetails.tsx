@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookIcon, CheckIcon, ExternalLinkIcon } from "./icons.tsx";
 import { ApiError, fetchDeveloperGames, fetchGame, type DeveloperGame, type Game, type GamesPage } from "./api.ts";
 import { formatHours, ReviewLabel, reviewDetail } from "./GamesTable.tsx";
+import Screenshots from "./Screenshots.tsx";
 import { steamArtCandidates } from "./steamArt.ts";
 import { ErrorBox, formatDate, isNewRelease, NewBadge } from "./ui.tsx";
 
@@ -162,35 +163,6 @@ function Overview({ game }: { game: Game }) {
           </a>
         </div>
       </div>
-    </section>
-  );
-}
-
-/** The store's screenshots as a strip that scrolls sideways; each opens full size in a new tab. */
-function Screenshots({ game }: { game: Game }) {
-  const shots = game.screenshots ?? [];
-  if (shots.length === 0) return null;
-  return (
-    <section aria-label="Screenshots">
-      <ul className="flex snap-x gap-3 overflow-x-auto pb-2">
-        {shots.map((shot, i) => (
-          <li key={shot.full} className="w-[280px] shrink-0 snap-start">
-            <a
-              href={shot.full}
-              target="_blank"
-              rel="noreferrer"
-              className="block overflow-hidden panel rounded-xl border border-line bg-raised"
-            >
-              <img
-                src={shot.thumbnail}
-                alt={`Screenshot ${i + 1} of ${shots.length} (opens full size in a new tab)`}
-                loading="lazy"
-                className="aspect-video w-full object-cover"
-              />
-            </a>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
