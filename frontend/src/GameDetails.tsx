@@ -63,7 +63,7 @@ export default function GameDetails({
             }}
             className="text-link hover:text-link-hover"
           >
-            ← Back to {fromName ?? "the previous game"}
+            <span aria-hidden>← </span>Back to {fromName ?? "the previous game"}
           </a>
           <span aria-hidden className="text-faint">·</span>
         </>
@@ -76,7 +76,7 @@ export default function GameDetails({
         }}
         className="text-link hover:text-link-hover"
       >
-        {fromGame !== null ? "Your library" : "← Back to your library"}
+        {fromGame !== null ? "Your library" : <><span aria-hidden>← </span>Back to your library</>}
       </a>
     </nav>
   );
@@ -390,7 +390,7 @@ function DeveloperGameCard({ game }: { game: DeveloperGame }) {
           />
         )}
         {game.owned && (
-          <span className="in-library-badge absolute left-1.5 top-1.5 inline-flex items-center gap-1 label-caps rounded-md border border-accent bg-surface px-1.5 py-0.5 text-fg shadow-sm shadow-black/30">
+          <span aria-hidden className="in-library-badge absolute left-1.5 top-1.5 inline-flex items-center gap-1 label-caps rounded-md border border-accent bg-surface px-1.5 py-0.5 text-fg shadow-sm shadow-black/30">
             <CheckIcon className="h-3 w-3 text-accent" />
             In library
           </span>
@@ -399,7 +399,9 @@ function DeveloperGameCard({ game }: { game: DeveloperGame }) {
       <div className="flex flex-1 flex-col gap-0.5 p-2.5">
         <span className="truncate text-sm font-medium group-hover:text-link" title={game.name}>
           {game.name}
-          {!game.owned && <span className="sr-only"> (not in your library, opens the store in a new tab)</span>}
+          <span className="sr-only">
+            {game.owned ? ", in library" : " (not in your library, opens the store in a new tab)"}
+          </span>
         </span>
         <span className="truncate text-xs">
           {game.review_pct !== null && game.review_score_desc ? (

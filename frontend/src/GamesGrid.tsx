@@ -25,16 +25,6 @@ function GameCard({ game }: { game: Game }) {
       href={gameHref(game.appid)}
       className="group flex h-full flex-col overflow-hidden panel rounded-xl border border-line bg-surface transition-[translate,box-shadow,border-color] duration-150 hover:border-line-strong"
     >
-      <div className="relative aspect-[600/900] overflow-hidden bg-raised">
-        <Cover game={game} />
-        {game.playtime_2weeks_minutes > 0 && (
-          <span className="absolute left-2 top-2 label-caps rounded-md bg-accent px-1.5 py-0.5 text-on-accent">
-            Recently played
-          </span>
-        )}
-        {isNewRelease(game) && <NewBadge game={game} className="absolute right-2 top-2" />}
-      </div>
-
       <div className="flex flex-1 flex-col p-3">
         <h3 className="truncate font-medium group-hover:text-link" title={game.name}>
           {game.name}
@@ -66,6 +56,18 @@ function GameCard({ game }: { game: Game }) {
           <Genres game={game} />
         </div>
       </div>
+      {/* After the text in the page, shown above it: a screen reader names the
+          link by the game first, then the badges. */}
+      <div className="relative order-first aspect-[600/900] overflow-hidden bg-raised">
+        <Cover game={game} />
+        {game.playtime_2weeks_minutes > 0 && (
+          <span className="absolute left-2 top-2 label-caps rounded-md bg-accent px-1.5 py-0.5 text-on-accent">
+            Recently played
+          </span>
+        )}
+        {isNewRelease(game) && <NewBadge game={game} className="absolute right-2 top-2" />}
+      </div>
+
     </a>
   );
 }
@@ -121,13 +123,17 @@ function Genres({ game }: { game: Game }) {
   const more = game.genres.length - shown.length;
   const tag = "min-w-0 truncate rounded-sm bg-raised px-2 py-0.5 text-[0.6875rem] text-muted";
   return (
-    <ul className="flex gap-1 border-t border-line pt-2.5" title={game.genres.join(", ")}>
-      {shown.map((g) => (
-        <li key={g} className={tag}>
-          {g}
-        </li>
-      ))}
-      {more > 0 && <li className={`${tag} shrink-0`}>+{more}</li>}
-    </ul>
+    <>
+      {/* "+1" means nothing read aloud: screen readers get every genre instead. */}
+      <ul aria-hidden className="flex gap-1 border-t border-line pt-2.5" title={game.genres.join(", ")}>
+        {shown.map((g) => (
+          <li key={g} className={tag}>
+            {g}
+          </li>
+        ))}
+        {more > 0 && <li className={`${tag} shrink-0`}>+{more}</li>}
+      </ul>
+      <p className="sr-only">Genres: {game.genres.join(", ")}</p>
+    </>
   );
 }

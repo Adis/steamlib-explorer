@@ -101,7 +101,15 @@ function Progress({ run }: { run: SyncRun }) {
         : 100;
   return (
     <div className="mt-4 max-w-3xl">
-      <div role="progressbar" aria-label="Store details fetched" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+      <div
+        role="progressbar"
+        aria-label="Store details fetched"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct}
+        // Read out as words ("Store details 120 of 800"), not just a percentage.
+        aria-valuetext={progressLabel(run)}
+      >
         <Blocks filled={pct / 100} className={run.status === "error" ? "bg-warn" : "bg-accent"} small />
       </div>
       <p className="mt-2 flex flex-wrap justify-between gap-x-4 text-sm tabular-nums text-muted">
