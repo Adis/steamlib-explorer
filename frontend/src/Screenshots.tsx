@@ -46,26 +46,19 @@ export default function Screenshots({ game }: { game: Game }) {
 
   return (
     <section aria-label="Screenshots" className="relative">
-      <ul ref={strip} onScroll={update} className="flex snap-x gap-3 overflow-x-auto pb-2">
+      {/* No scrollbar (it covered the bottom of the screenshots): the buttons,
+          the mouse wheel, touch and the keyboard scroll the strip. */}
+      <ul ref={strip} onScroll={update} className="no-scrollbar flex snap-x gap-3 overflow-x-auto pb-2">
         {shots.map((shot, i) => (
           <li key={shot.full} className="w-[280px] shrink-0 snap-start">
-            <a
-              href={shot.full}
-              onClick={(e) => {
-                // A middle or modified click still opens the image in a new tab.
-                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                e.preventDefault();
-                setOpen(i);
-              }}
-              className="block overflow-hidden panel rounded-xl border border-line bg-raised"
+            <button
+              type="button"
+              onClick={() => setOpen(i)}
+              aria-label={`Screenshot ${i + 1} of ${shots.length}, open preview`}
+              className="block w-full overflow-hidden panel rounded-xl border border-line bg-raised"
             >
-              <img
-                src={shot.thumbnail}
-                alt={`Screenshot ${i + 1} of ${shots.length}`}
-                loading="lazy"
-                className="aspect-video w-full object-cover"
-              />
-            </a>
+              <img src={shot.thumbnail} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+            </button>
           </li>
         ))}
       </ul>
@@ -159,14 +152,6 @@ function Preview({
             Screenshot {index + 1} of {shots.length}
           </span>
           <div className="flex items-center gap-2">
-            <a
-              href={shot.full}
-              target="_blank"
-              rel="noreferrer"
-              className="text-link hover:text-link-hover"
-            >
-              Open full size<span className="sr-only"> (opens in a new tab)</span>
-            </a>
             <button
               type="button"
               ref={close}
