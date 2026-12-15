@@ -5,6 +5,8 @@ If you have a larger Steam library like me, you might sometimes have a hard time
 
 There are two ways to run it: [download the app](#download-the-app) from GitHub Releases, or [build it yourself](#build-it-yourself) from this repository. Either way it runs on your own computer, opens in your browser, and needs a free [Steam Web API key](https://steamcommunity.com/dev/apikey).
 
+Accessibility friendly.
+
 ![Your library in the table view, sorted by Steam reviews](docs/screenshots/explorer-table.png)
 
 | Cards view | Filtered: unplayed strategy games rated Very Positive or better |
