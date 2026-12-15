@@ -15,8 +15,13 @@ import (
 )
 
 type fakeGameQ struct {
-	got  store.ListGamesParams
-	rows []store.ListGamesRow
+	got   store.ListGamesParams
+	rows  []store.ListGamesRow
+	shots []store.Screenshot
+}
+
+func (f *fakeGameQ) AppScreenshots(context.Context, int64) ([]store.Screenshot, error) {
+	return f.shots, nil
 }
 
 func (f *fakeGameQ) ListGames(_ context.Context, p store.ListGamesParams) ([]store.ListGamesRow, error) {
@@ -179,7 +184,10 @@ func TestGetGame(t *testing.T) {
 		return rec
 	}
 
-	f := &fakeGameQ{rows: []store.ListGamesRow{{Appid: 620, Name: "Portal 2", DetailsStatus: "ok", TotalCount: 1}}}
+	f := &fakeGameQ{
+		rows:  []store.ListGamesRow{{Appid: 620, Name: "Portal 2", DetailsStatus: "ok", TotalCount: 1}},
+		shots: []store.Screenshot{{Thumbnail: "https://example.com/1t.jpg", Full: "https://example.com/1.jpg"}},
+	}
 	rec := serve(f, "620")
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status %d: %s", rec.Code, rec.Body)
@@ -191,7 +199,8 @@ func TestGetGame(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &g); err != nil {
 		t.Fatal(err)
 	}
-	if g.AppID != 620 || g.Name != "Portal 2" || g.StoreURL != "https://store.steampowered.com/app/620" {
+	if g.AppID != 620 || g.Name != "Portal 2" || g.StoreURL != "https://store.steampowered.com/app/620" ||
+		len(g.Screenshots) != 1 {
 		t.Errorf("game = %+v", g)
 	}
 

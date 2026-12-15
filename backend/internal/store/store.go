@@ -64,6 +64,10 @@ type Store interface {
 	ListGames(ctx context.Context, arg ListGamesParams) ([]ListGamesRow, error)
 	GenreFacets(ctx context.Context, steamID int64) ([]GenreFacetsRow, error)
 	CategoryFacets(ctx context.Context, steamID int64) ([]CategoryFacetsRow, error)
+	// AppScreenshots returns the screenshots from an app's
+	// store details, in the store's order: none when it has no details,
+	// ErrNotFound for an unknown app.
+	AppScreenshots(ctx context.Context, appid int64) ([]Screenshot, error)
 	// OwnedAmong returns which of appids the user owns, in ascending order.
 	OwnedAmong(ctx context.Context, steamID int64, appids []int64) ([]int64, error)
 
