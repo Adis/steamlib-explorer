@@ -341,13 +341,14 @@ function MoreFromDeveloper({ developer, appid }: { developer: string; appid: num
 
   return (
     <section aria-labelledby="more-heading" className="space-y-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <div>
         <h3 id="more-heading" className="heading text-lg">
           More from {developer}
         </h3>
+        {/* How many of them you own, as a subtitle under the heading. */}
         {more.data && games.length > 0 && (
-          <p className="text-sm text-muted tabular-nums">
-            {games.length} {games.length === 1 ? "game" : "games"} · {owned} in your library
+          <p className="mt-0.5 text-sm text-muted tabular-nums">
+            {owned === 0 ? "None" : owned} in your library
           </p>
         )}
       </div>
