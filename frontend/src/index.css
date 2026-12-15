@@ -298,6 +298,14 @@
     --label-weight: 500;
     --label-tracking: 0.06em;
     --hard-shadow: color-mix(in oklab, var(--color-accent) 28%, var(--color-canvas));
+    /* Unlit squares of the pixel block bars (library backlog, sync progress). */
+    --block-off: var(--color-line-strong);
+  }
+  /* Their edge colour is as bright as the lit squares here. */
+  :root[data-theme="dos"],
+  :root[data-theme="hc-dark"],
+  :root[data-theme="hc-light"] {
+    --block-off: var(--color-raised);
   }
 
   html {

@@ -31,29 +31,16 @@ export default function SyncPanel() {
 
   return (
     <section className="panel rounded-xl border border-line bg-surface px-5 py-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <h2 className="heading">Your library</h2>
-          <p className="mt-0.5 text-sm text-muted">
-            {stats && (
-              <CountLink filters={{}} title="Show all your games, including those with few reviews" className="font-medium text-fg tabular-nums">
-                {stats.games.toLocaleString()} games
-              </CountLink>
-            )}
-            {run && !running && (
-              <>
-                {" · "}
-                <LastSync run={run} />
-              </>
-            )}
-            {!run && status.data && " · never synced"}
-          </p>
+          {stats && <Backlog stats={stats} />}
         </div>
         <button
           onClick={() => sync.mutate()}
           disabled={running}
           title="Fetches your owned games, then store details and reviews for new games and for games whose store data is older than 30 days, about 3 seconds per game."
-          className="btn-action inline-flex items-center gap-2 rounded-md border border-control px-4 py-2 text-sm font-medium text-fg hover:border-accent hover:bg-raised disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-md border border-line-strong px-3 py-1.5 text-sm font-medium text-muted hover:border-accent hover:bg-raised hover:text-fg disabled:cursor-not-allowed disabled:opacity-60"
         >
           <SyncIcon className={`h-6 w-6 ${running ? "animate-spin" : ""}`} />
           {running ? "Syncing…" : "Sync library"}
@@ -73,7 +60,7 @@ export default function SyncPanel() {
         <ErrorBox className="mt-3">Could not load sync status: {status.error.message}</ErrorBox>
       )}
 
-      {stats && <Stats stats={stats} />}
+      {stats && <Stats stats={stats} run={run} />}
 
       {/* Tells screen readers when a sync starts and ends, without reading every progress tick. */}
       <p className="sr-only" aria-live="polite">
@@ -113,19 +100,9 @@ function Progress({ run }: { run: SyncRun }) {
         ? 0
         : 100;
   return (
-    <div className="mt-3">
-      <div
-        role="progressbar"
-        aria-label="Store details fetched"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={pct}
-        className="h-1.5 overflow-hidden rounded-sm bg-raised"
-      >
-        <div
-          className={`h-full origin-left transition-transform duration-300 ${run.status === "error" ? "bg-warn" : "bg-accent"}`}
-          style={{ transform: `scaleX(${pct / 100})` }}
-        />
+    <div className="mt-4 max-w-3xl">
+      <div role="progressbar" aria-label="Store details fetched" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+        <Blocks filled={pct / 100} className={run.status === "error" ? "bg-warn" : "bg-accent"} small />
       </div>
       <p className="mt-2 flex flex-wrap justify-between gap-x-4 text-sm tabular-nums text-muted">
         <span>{progressLabel(run)}</span>
@@ -167,11 +144,11 @@ function formatTimeLeft(seconds: number) {
 }
 
 /**
- * What the last sync saved, on one line. Each count links to the explorer
- * showing exactly those games. "No store page" and "Failed" only stand out
+ * When the last sync ran and what it saved, on one quiet line. Each count
+ * links to the explorer showing exactly those games. "No store page" and "Failed" only stand out
  * when they are above zero.
  */
-function Stats({ stats }: { stats: SyncStatus["stats"] }) {
+function Stats({ stats, run }: { stats: SyncStatus["stats"]; run: SyncRun | null }) {
   const items: { label: string; value: number; problem: boolean; filters: Record<string, string> }[] = [
     { label: "with store details", value: stats.with_details, problem: false, filters: { details: "ok" } },
     { label: "with reviews", value: stats.with_reviews, problem: false, filters: { has_reviews: "true" } },
@@ -179,11 +156,17 @@ function Stats({ stats }: { stats: SyncStatus["stats"] }) {
     { label: "failed", value: stats.failed, problem: true, filters: { details: "error" } },
   ];
   return (
-    <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 border-t border-line pt-3 text-sm text-muted">
+    <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 text-xs text-faint">
+      {!run && <li>never synced</li>}
+      {run && run.status !== "running" && (
+        <li>
+          <LastSync run={run} />
+        </li>
+      )}
       {items.map(({ label, value, problem, filters }) => (
         <li key={label}>
           <CountLink filters={filters} title={`Show the games ${label}`} className="hover:text-fg">
-            <span className={`font-semibold tabular-nums ${problem && value > 0 ? "text-warn" : "text-fg"}`}>
+            <span className={`tabular-nums ${problem && value > 0 ? "font-semibold text-warn" : "text-muted"}`}>
               {value.toLocaleString()}
             </span>{" "}
             {label}
@@ -226,3 +209,58 @@ function CountLink({
   );
 }
 
+const BLOCKS = 50;
+
+/**
+ * A row of square pixel blocks with the first `filled` share (0 to 1) lit.
+ * Decorative: the numbers beside it say the same in words.
+ */
+function Blocks({ filled, className, small = false }: { filled: number; className: string; small?: boolean }) {
+  const lit = Math.round(Math.min(1, Math.max(0, filled)) * BLOCKS);
+  return (
+    <div aria-hidden className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${BLOCKS}, minmax(0, 1fr))` }}>
+      {Array.from({ length: BLOCKS }, (_, i) => (
+        <span key={i} className={`${small ? "h-2" : "h-3"} ${i < lit ? className : "bg-(--block-off)"}`} />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * What's in the library: games and hours played, then the backlog as a
+ * block bar of played vs never played. Each count links to those games.
+ */
+function Backlog({ stats }: { stats: SyncStatus["stats"] }) {
+  const never = stats.games - stats.played;
+  const hours = Math.round(stats.playtime_minutes / 60);
+  const big = "text-2xl font-semibold tabular-nums text-fg";
+  return (
+    <div className="mt-3 max-w-3xl">
+      <p className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm text-muted">
+        <CountLink filters={{}} title="Show all your games, including those with few reviews">
+          <span className={big}>{stats.games.toLocaleString()}</span> {stats.games === 1 ? "game" : "games"}
+        </CountLink>
+        {stats.games > 0 && (
+          <span>
+            <span className={big}>{hours.toLocaleString()}</span> {hours === 1 ? "hour" : "hours"} played
+          </span>
+        )}
+      </p>
+      {stats.games > 0 && (
+        <>
+          <div className="mt-3">
+            <Blocks filled={stats.played / stats.games} className="bg-accent" />
+          </div>
+          <p className="mt-2 flex flex-wrap justify-between gap-x-4 text-sm text-muted">
+            <CountLink filters={{ played: "true" }} title="Show the games you have played">
+              <span className="font-medium tabular-nums text-fg">{stats.played.toLocaleString()}</span> played
+            </CountLink>
+            <CountLink filters={{ played: "false" }} title="Show the games you have never played">
+              <span className="font-medium tabular-nums text-fg">{never.toLocaleString()}</span> never played
+            </CountLink>
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
