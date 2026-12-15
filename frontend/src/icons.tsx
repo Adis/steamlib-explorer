@@ -6,6 +6,8 @@
 // at 24px (or 48px). Use those sizes where there is room: the header and the
 // main buttons. Smaller icons are drawn smoothed, which keeps thin lines from
 // breaking up when they fall between screen pixels.
+import angleLeft from "@hackernoon/pixel-icon-library/icons/SVG/regular/angle-left.svg?raw";
+import angleRight from "@hackernoon/pixel-icon-library/icons/SVG/regular/angle-right.svg?raw";
 import book from "@hackernoon/pixel-icon-library/icons/SVG/regular/book.svg?raw";
 import bulletList from "@hackernoon/pixel-icon-library/icons/SVG/regular/bullet-list.svg?raw";
 import check from "@hackernoon/pixel-icon-library/icons/SVG/regular/check.svg?raw";
@@ -59,6 +61,8 @@ export const ExternalLinkIcon = pixelIcon(externalLink);
 export const HelpIcon = pixelIcon(questionCircle);
 export const KeyIcon = pixelIcon(lock); // the set has no key; a lock says "secret" too
 export const MixedIcon = pixelIcon(minus);
+export const NextIcon = pixelIcon(angleRight);
+export const PreviousIcon = pixelIcon(angleLeft);
 export const SettingsIcon = pixelIcon(cog);
 export const SignOutIcon = pixelIcon(logout);
 export const SyncIcon = pixelIcon(refresh);
