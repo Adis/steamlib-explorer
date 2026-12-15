@@ -383,6 +383,14 @@
     translate: none;
   }
 
+  /* A sideways strip scrolled by its own buttons (game screenshots). */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Filter sidebar: keep room for the scrollbar (overlay scrollbars on
      Linux/macOS would otherwise sit on top of the counts) and keep it thin. */
   .sidebar-scroll {
