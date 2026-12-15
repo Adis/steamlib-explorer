@@ -111,6 +111,7 @@ export type Game = {
   playtime_minutes: number;
   playtime_2weeks_minutes: number;
   last_played_at: string | null;
+  screenshots?: { thumbnail: string; full: string }[]; // only from fetchGame
 };
 
 export type GamesPage = {

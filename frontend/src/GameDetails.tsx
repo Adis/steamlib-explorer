@@ -1,8 +1,9 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookIcon, CheckIcon, ExternalLinkIcon } from "./icons.tsx";
 import { ApiError, fetchDeveloperGames, fetchGame, type DeveloperGame, type Game, type GamesPage } from "./api.ts";
 import { formatHours, ReviewLabel, reviewDetail } from "./GamesTable.tsx";
+import { steamArtCandidates } from "./steamArt.ts";
 import { ErrorBox, formatDate, isNewRelease, NewBadge } from "./ui.tsx";
 
 /** The address of a game's details page; the explorer's filters stay in the query string. */
@@ -95,6 +96,7 @@ export default function GameDetails({
     <article className="mx-auto max-w-4xl space-y-6">
       {back}
       <Overview game={game.data} />
+      <Screenshots game={game.data} />
       <Facts game={game.data} />
       {game.data.developers.length > 0 && (
         <MoreFromDeveloper developer={game.data.developers[0]} appid={game.data.appid} />
@@ -104,16 +106,30 @@ export default function GameDetails({
 }
 
 function Overview({ game }: { game: Game }) {
+  // Steam's wide library hero art, where the game has one; tried in turn
+  // until one loads. Without it the header art sits beside the text.
+  const heroes = steamArtCandidates(game.appid, game.header_image, "library_hero.jpg");
+  const [failed, setFailed] = useState(0);
+  const hero = heroes[failed] ?? null;
   return (
-    <section className="panel overflow-hidden rounded-xl border border-line bg-surface lg:flex lg:items-start">
-      {/* Steam's header art at its own 460×215 shape, never cropped: the text
-          beside it may be taller, so the art stays at the top. */}
-      <div className="aspect-[460/215] shrink-0 bg-raised lg:w-[460px]">
-        {game.header_image && <img src={game.header_image} alt="" className="h-full w-full object-cover" />}
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-3 p-5">
+    <section
+      className={`panel overflow-hidden rounded-xl border border-line bg-surface ${hero ? "" : "lg:flex lg:items-start"}`}
+    >
+      {hero ? (
+        // 1920×620, Steam's library banner. It carries no title: the name is below.
+        <div className="aspect-[1920/620] bg-raised">
+          <img src={hero} alt="" onError={() => setFailed((n) => n + 1)} className="h-full w-full object-cover" />
+        </div>
+      ) : (
+        // Steam's header art at its own 460×215 shape, never cropped: the text
+        // beside it may be taller, so the art stays at the top.
+        <div className="aspect-[460/215] shrink-0 bg-raised lg:w-[460px]">
+          {game.header_image && <img src={game.header_image} alt="" className="h-full w-full object-cover" />}
+        </div>
+      )}
+      <div className={`flex min-w-0 flex-1 flex-col gap-3 ${hero ? "p-6" : "p-5"}`}>
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">
+          <h2 className={`${hero ? "text-3xl" : "text-2xl"} font-semibold tracking-tight`}>
             {game.name}
             {isNewRelease(game) && <NewBadge game={game} className="ml-2 align-[0.2em] leading-none" />}
           </h2>
@@ -146,6 +162,35 @@ function Overview({ game }: { game: Game }) {
           </a>
         </div>
       </div>
+    </section>
+  );
+}
+
+/** The store's screenshots as a strip that scrolls sideways; each opens full size in a new tab. */
+function Screenshots({ game }: { game: Game }) {
+  const shots = game.screenshots ?? [];
+  if (shots.length === 0) return null;
+  return (
+    <section aria-label="Screenshots">
+      <ul className="flex snap-x gap-3 overflow-x-auto pb-2">
+        {shots.map((shot, i) => (
+          <li key={shot.full} className="w-[280px] shrink-0 snap-start">
+            <a
+              href={shot.full}
+              target="_blank"
+              rel="noreferrer"
+              className="block overflow-hidden panel rounded-xl border border-line bg-raised"
+            >
+              <img
+                src={shot.thumbnail}
+                alt={`Screenshot ${i + 1} of ${shots.length} (opens full size in a new tab)`}
+                loading="lazy"
+                className="aspect-video w-full object-cover"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

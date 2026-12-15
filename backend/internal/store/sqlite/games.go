@@ -194,6 +194,14 @@ func (s *Store) facets(ctx context.Context, column string, steamID int64) ([]sto
 	return out, rows.Err()
 }
 
+func (s *Store) AppScreenshots(ctx context.Context, appid int64) ([]store.Screenshot, error) {
+	raw, err := s.q.AppScreenshots(ctx, appid)
+	if err != nil {
+		return nil, mapErr(err)
+	}
+	return store.ParseScreenshots(raw), nil
+}
+
 func (s *Store) OwnedAmong(ctx context.Context, steamID int64, appids []int64) ([]int64, error) {
 	b, _ := json.Marshal(appids) // an []int64 always marshals
 	rows, err := s.db.QueryContext(ctx, `SELECT appid FROM owned_games

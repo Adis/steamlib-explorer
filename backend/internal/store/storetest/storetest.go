@@ -423,6 +423,24 @@ func testAppsNeeding(t *testing.T, s store.Store) {
 	if len(rows) != 1 || rows[0].MetacriticURL != "https://www.metacritic.com/game/pc/x" {
 		t.Errorf("metacritic url = %+v", rows)
 	}
+	// No screenshots in those details, none for an unknown app.
+	shots, err := s.AppScreenshots(ctx, 1)
+	must(t, err)
+	if len(shots) != 0 {
+		t.Errorf("screenshots without any = %v", shots)
+	}
+	if _, err := s.AppScreenshots(ctx, 424242); !errors.Is(err, store.ErrNotFound) {
+		t.Errorf("screenshots of unknown app: err = %v, want ErrNotFound", err)
+	}
+	must(t, s.UpdateAppDetails(ctx, store.UpdateAppDetailsParams{
+		Appid: 1, Name: "Store name", Genres: []string{}, Categories: []string{}, Developers: []string{}, Publishers: []string{},
+		DetailsRaw: []byte(`{"screenshots":[{"id":0,"path_thumbnail":"https://x/a_t.jpg","path_full":"https://x/a.jpg"},{"id":1,"path_thumbnail":"t"},{"id":2,"path_full":"https://x/b.jpg"}]}`),
+	}))
+	shots, err = s.AppScreenshots(ctx, 1)
+	must(t, err)
+	if !slices.Equal(shots, []store.Screenshot{{Thumbnail: "https://x/a_t.jpg", Full: "https://x/a.jpg"}, {Thumbnail: "https://x/b.jpg", Full: "https://x/b.jpg"}}) {
+		t.Errorf("screenshots = %v", shots)
+	}
 	owned, err := s.OwnedAmong(ctx, 1, []int64{99, 3, 1})
 	must(t, err)
 	if !slices.Equal(owned, []int64{1, 3}) {

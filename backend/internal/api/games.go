@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"math"
@@ -22,6 +23,7 @@ type GameQueries interface {
 	ListGames(ctx context.Context, arg store.ListGamesParams) ([]store.ListGamesRow, error)
 	GenreFacets(ctx context.Context, steamID int64) ([]store.GenreFacetsRow, error)
 	CategoryFacets(ctx context.Context, steamID int64) ([]store.CategoryFacetsRow, error)
+	AppScreenshots(ctx context.Context, appid int64) ([]store.Screenshot, error)
 }
 
 const (
@@ -63,6 +65,8 @@ type gameJSON struct {
 	PlaytimeMinutes  int32      `json:"playtime_minutes"`
 	Playtime2Weeks   int32      `json:"playtime_2weeks_minutes"`
 	LastPlayedAt     *time.Time `json:"last_played_at"`
+	// The store's screenshots; only GET /api/games/{appid} sends them.
+	Screenshots []store.Screenshot `json:"screenshots,omitempty"`
 }
 
 type platforms struct {
@@ -126,7 +130,13 @@ func getGame(q GameQueries) http.HandlerFunc {
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": "this game is not in your library"})
 			return
 		}
-		writeJSON(w, http.StatusOK, toGameJSON(rows[0]))
+		g := toGameJSON(rows[0])
+		// Screenshots are decoration: the page still works without them.
+		g.Screenshots, err = q.AppScreenshots(r.Context(), appid)
+		if err != nil && !errors.Is(err, store.ErrNotFound) {
+			slog.Warn("game screenshots", "appid", appid, "error", err)
+		}
+		writeJSON(w, http.StatusOK, g)
 	}
 }
 
