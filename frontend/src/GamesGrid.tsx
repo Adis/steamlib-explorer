@@ -1,12 +1,14 @@
+import { useState } from "react";
 import type { Game } from "./api.ts";
 import { formatHours, ReviewLabel, reviewDetail } from "./GamesTable.tsx";
 import { gameHref } from "./GameDetails.tsx";
-import { formatDate, isNewRelease, NewBadge } from "./ui.tsx";
+import { steamArtCandidates } from "./steamArt.ts";
+import { formatDate, formatTimeAgo, isNewRelease, NewBadge } from "./ui.tsx";
 
-/** The filtered games as cover-art cards. */
+/** The filtered games as box-art cards, like a shelf. */
 export default function GamesGrid({ games }: { games: Game[] }) {
   return (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(176px,1fr))] gap-4">
       {games.map((g) => (
         <li key={g.appid}>
           <GameCard game={g} />
@@ -23,15 +25,8 @@ function GameCard({ game }: { game: Game }) {
       href={gameHref(game.appid)}
       className="group flex h-full flex-col overflow-hidden panel rounded-xl border border-line bg-surface transition-[translate,box-shadow,border-color] duration-150 hover:border-line-strong"
     >
-      <div className="relative aspect-[460/215] overflow-hidden bg-raised">
-        {game.header_image && (
-          <img
-            src={game.header_image}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
-        )}
+      <div className="relative aspect-[600/900] overflow-hidden bg-raised">
+        <Cover game={game} />
         {game.playtime_2weeks_minutes > 0 && (
           <span className="absolute left-2 top-2 label-caps rounded-md bg-accent px-1.5 py-0.5 text-on-accent">
             Recently played
@@ -46,19 +41,25 @@ function GameCard({ game }: { game: Game }) {
         </h3>
         <Rating game={game} />
 
-        <div className="mt-2 flex items-center justify-between gap-2 text-xs">
-          <span className={played ? "tabular-nums text-fg" : "text-faint"}>
-            {played ? formatHours(game.playtime_minutes) : "Never played"}
-            {game.last_played_at && (
-              <span className="text-faint">
-                {" · "}
-                {formatDate(game.last_played_at)}
-              </span>
+        <div className="mt-2 space-y-0.5 text-xs text-faint">
+          <p>
+            {played ? (
+              <>
+                <span className="tabular-nums text-fg">{formatHours(game.playtime_minutes)}</span> played
+              </>
+            ) : (
+              "Never played"
             )}
-          </span>
-          {game.release_date && (
-            <span className="shrink-0 tabular-nums text-faint">{game.release_date.slice(0, 4)}</span>
+          </p>
+          {game.last_played_at && (
+            <p>
+              Last played{" "}
+              <time dateTime={game.last_played_at} title={formatDate(game.last_played_at)}>
+                {formatTimeAgo(game.last_played_at)}
+              </time>
+            </p>
           )}
+          {game.release_date && <p className="tabular-nums">Released {game.release_date.slice(0, 4)}</p>}
         </div>
 
         <div className="mt-auto pt-3">
@@ -69,7 +70,33 @@ function GameCard({ game }: { game: Game }) {
   );
 }
 
-/** Steam's rating in words, e.g. "Very Positive · 80% of 68,133". */
+/**
+ * Steam's tall library cover (600×900), tried where it may be in turn. A game
+ * without one shows its wide header art in the middle of the tall frame.
+ */
+function Cover({ game }: { game: Game }) {
+  const covers = steamArtCandidates(game.appid, game.header_image, "library_600x900.jpg");
+  const [failed, setFailed] = useState(0);
+  const cover = covers[failed];
+  if (cover)
+    return (
+      <img
+        src={cover}
+        alt=""
+        loading="lazy"
+        onError={() => setFailed((n) => n + 1)}
+        className="h-full w-full object-cover"
+      />
+    );
+  if (!game.header_image) return null;
+  return (
+    <div className="absolute inset-0 flex items-center">
+      <img src={game.header_image} alt="" loading="lazy" className="w-full" />
+    </div>
+  );
+}
+
+/** Steam's rating in words, e.g. "Very Positive · 80%"; the review count shows on hover. */
 function Rating({ game }: { game: Game }) {
   if (game.details_status === "pending")
     return <p className="mt-0.5 truncate text-xs text-faint">Store details not fetched yet</p>;
@@ -80,7 +107,7 @@ function Rating({ game }: { game: Game }) {
   return (
     <p className="mt-0.5 truncate text-xs">
       <ReviewLabel pct={game.review_pct}>{game.review_score_desc}</ReviewLabel>
-      <span className="text-faint"> · {reviewDetail(game)}</span>
+      <span className="text-faint" title={reviewDetail(game)}> · {Math.round(game.review_pct)}%</span>
     </p>
   );
 }
