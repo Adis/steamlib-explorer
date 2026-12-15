@@ -165,7 +165,7 @@ function StatusNote({ game }: { game: Game }) {
 function Facts({ game }: { game: Game }) {
   const played = game.playtime_minutes > 0;
   return (
-    <div className="grid items-start gap-6 md:grid-cols-2">
+    <div className="grid items-stretch gap-6 md:grid-cols-2">
       <FactPanel title="Your play">
         <Fact label="Playtime">{played ? formatHours(game.playtime_minutes) : <Faint>Never played</Faint>}</Fact>
         <Fact label="Last 2 weeks">
@@ -179,18 +179,19 @@ function Facts({ game }: { game: Game }) {
           {game.review_pct !== null && game.review_score_desc ? (
             <>
               <ReviewLabel pct={game.review_pct}>{game.review_score_desc}</ReviewLabel>
-              <span className="text-faint">
-                {" · "}
-                <span className="whitespace-nowrap">{reviewDetail(game)}</span>
-              </span>
+              {/* On its own line: inline, the "·" was left hanging when it wrapped. */}
+              <span className="block text-faint">{reviewDetail(game)}</span>
             </>
           ) : (
             <Faint>No user reviews</Faint>
           )}
         </Fact>
-        <Fact label="Metacritic">
-          <Metacritic game={game} />
-        </Fact>
+        {/* Most games have no Metacritic score: leave the row out then. */}
+        {game.metacritic_score !== null && (
+          <Fact label="Metacritic">
+            <Metacritic game={game} />
+          </Fact>
+        )}
         <Fact label="Released">
           {game.coming_soon ? (
             <>Coming soon{game.release_date_text && <Faint> · {game.release_date_text}</Faint>}</>
@@ -247,9 +248,8 @@ function Credits({ game }: { game: Game }) {
   );
 }
 
-/** The score, linked to its Metacritic page when Steam gives one. */
+/** The score (shown only when there is one), linked to its Metacritic page when Steam gives one. */
 function Metacritic({ game }: { game: Game }) {
-  if (game.metacritic_score === null) return <Faint>–</Faint>;
   if (!game.metacritic_url) return <>{game.metacritic_score}</>;
   return (
     <a
