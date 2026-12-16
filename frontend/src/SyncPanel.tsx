@@ -86,7 +86,7 @@ function LastSync({ run }: { run: SyncRun }) {
   }, []);
   const when = run.finished_at ?? run.started_at;
   const label = run.status === "error" ? "last sync stopped" : "last sync";
-  // Playtime and prices drift: after a week, say so in words and colour.
+  // New games and prices drift: after a month, say so in words and colour.
   const stale = now.getTime() - new Date(when).getTime() > STALE_AFTER_MS;
   return (
     <span className={stale ? "font-medium text-warn" : undefined}>
@@ -99,7 +99,7 @@ function LastSync({ run }: { run: SyncRun }) {
   );
 }
 
-const STALE_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
+const STALE_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
  * One line while a sync runs: a thin continuous bar (unlike the backlog's
