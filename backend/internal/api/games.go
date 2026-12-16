@@ -343,34 +343,81 @@ type facetJSON struct {
 }
 
 // listFacets handles GET /api/facets: the genres and categories present in
-// the user's library, most common first.
+// the user's library, most common first, and the Steam ratings. It takes the
+// filters GET /api/games takes, and each count says how many games would
+// match with that option ticked as well: genres and categories must all
+// match, so a count is the games among the current matches that have it;
+// ratings match any ticked one, so their counts leave the rating filter out.
 func listFacets(q GameQueries) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		u, _ := auth.UserFrom(r.Context())
 		id := int64(u.SteamID)
+		params, err := parseGameFilters(r.URL.Query())
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		params.SteamID = id
+		params.Sort, params.Descending = "name", false
+		params.PageLimit, params.PageOffset = math.MaxInt32, 0
 
+		fail := func(what string, err error) {
+			slog.Error(what, "error", err)
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal error"})
+		}
+		// The whole library's lists keep the order steady while counts change.
 		genres, err := q.GenreFacets(r.Context(), id)
 		if err != nil {
-			slog.Error("genre facets", "error", err)
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal error"})
+			fail("genre facets", err)
 			return
 		}
 		categories, err := q.CategoryFacets(r.Context(), id)
 		if err != nil {
-			slog.Error("category facets", "error", err)
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal error"})
+			fail("category facets", err)
 			return
+		}
+		matches, err := q.ListGames(r.Context(), params)
+		if err != nil {
+			fail("facet matches", err)
+			return
+		}
+		anyRating := params
+		anyRating.ReviewScores, anyRating.MinReviewScore = nil, nil
+		rated, err := q.ListGames(r.Context(), anyRating)
+		if err != nil {
+			fail("rating facets", err)
+			return
+		}
+
+		genreCount, categoryCount := map[string]int64{}, map[string]int64{}
+		for _, g := range matches {
+			for _, v := range g.Genres {
+				genreCount[v]++
+			}
+			for _, v := range g.Categories {
+				categoryCount[v]++
+			}
+		}
+		var ratingCount [10]int64
+		for _, g := range rated {
+			if g.ReviewScore != nil && *g.ReviewScore >= 1 && *g.ReviewScore <= 9 {
+				ratingCount[*g.ReviewScore]++
+			}
 		}
 
 		out := struct {
 			Genres     []facetJSON `json:"genres"`
 			Categories []facetJSON `json:"categories"`
-		}{make([]facetJSON, 0, len(genres)), make([]facetJSON, 0, len(categories))}
+			Ratings    []facetJSON `json:"ratings"` // "9" (Overwhelmingly Positive) down to "1"
+		}{make([]facetJSON, 0, len(genres)), make([]facetJSON, 0, len(categories)), make([]facetJSON, 0, 9)}
 		for _, g := range genres {
-			out.Genres = append(out.Genres, facetJSON{Value: g.Value, Games: g.Games})
+			out.Genres = append(out.Genres, facetJSON{Value: g.Value, Games: genreCount[g.Value]})
 		}
 		for _, c := range categories {
-			out.Categories = append(out.Categories, facetJSON{Value: c.Value, Games: c.Games})
+			out.Categories = append(out.Categories, facetJSON{Value: c.Value, Games: categoryCount[c.Value]})
+		}
+		for score := 9; score >= 1; score-- {
+			out.Ratings = append(out.Ratings, facetJSON{Value: strconv.Itoa(score), Games: ratingCount[score]})
 		}
 		writeJSON(w, http.StatusOK, out)
 	}

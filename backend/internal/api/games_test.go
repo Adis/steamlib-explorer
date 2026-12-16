@@ -3,6 +3,7 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -16,6 +17,7 @@ import (
 
 type fakeGameQ struct {
 	got   store.ListGamesParams
+	calls []store.ListGamesParams
 	rows  []store.ListGamesRow
 	shots []store.Screenshot
 }
@@ -26,6 +28,7 @@ func (f *fakeGameQ) AppScreenshots(context.Context, int64) ([]store.Screenshot, 
 
 func (f *fakeGameQ) ListGames(_ context.Context, p store.ListGamesParams) ([]store.ListGamesRow, error) {
 	f.got = p
+	f.calls = append(f.calls, p)
 	return f.rows, nil
 }
 
@@ -169,9 +172,56 @@ func TestListGamesEmpty(t *testing.T) {
 func TestListFacets(t *testing.T) {
 	rec := httptest.NewRecorder()
 	listFacets(&fakeGameQ{})(rec, asUser(httptest.NewRequest(http.MethodGet, "/api/facets", nil)))
-	want := `{"genres":[{"value":"Action","games":2}],"categories":[]}` + "\n"
+	want := `{"genres":[{"value":"Action","games":0}],"categories":[],"ratings":[` +
+		`{"value":"9","games":0},{"value":"8","games":0},{"value":"7","games":0},{"value":"6","games":0},{"value":"5","games":0},` +
+		`{"value":"4","games":0},{"value":"3","games":0},{"value":"2","games":0},{"value":"1","games":0}]}` + "\n"
 	if rec.Code != http.StatusOK || rec.Body.String() != want {
 		t.Errorf("status %d body %s", rec.Code, rec.Body)
+	}
+}
+
+func TestListFacetsCountsMatches(t *testing.T) {
+	score := func(n int32) *int32 { return &n }
+	f := &fakeGameQ{rows: []store.ListGamesRow{
+		{Genres: []string{"Action", "RPG"}, Categories: []string{"Co-op"}, ReviewScore: score(9)},
+		{Genres: []string{"Action"}, ReviewScore: score(8)},
+		{Genres: []string{"Indie"}},
+	}}
+	rec := httptest.NewRecorder()
+	listFacets(f)(rec, asUser(httptest.NewRequest(http.MethodGet, "/api/facets?played=false&review_score=9&min_reviews=10&limit=20", nil)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status %d: %s", rec.Code, rec.Body)
+	}
+	if len(f.calls) != 2 {
+		t.Fatalf("ListGames calls = %d, want 2", len(f.calls))
+	}
+	all := f.calls[0]
+	if all.Played == nil || *all.Played || len(all.ReviewScores) != 1 || all.MinReviews == nil || all.PageLimit != math.MaxInt32 {
+		t.Errorf("matches query = %+v", all)
+	}
+	if rated := f.calls[1]; rated.ReviewScores != nil || rated.Played == nil {
+		t.Errorf("ratings query should drop only the rating filter: %+v", rated)
+	}
+	var got struct {
+		Genres  []facetJSON
+		Ratings []facetJSON
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Genres[0] != (facetJSON{Value: "Action", Games: 2}) {
+		t.Errorf("genres = %+v", got.Genres)
+	}
+	if got.Ratings[0] != (facetJSON{Value: "9", Games: 1}) || got.Ratings[1] != (facetJSON{Value: "8", Games: 1}) || got.Ratings[2].Games != 0 {
+		t.Errorf("ratings = %+v", got.Ratings)
+	}
+}
+
+func TestListFacetsBadFilter(t *testing.T) {
+	rec := httptest.NewRecorder()
+	listFacets(&fakeGameQ{})(rec, asUser(httptest.NewRequest(http.MethodGet, "/api/facets?played=maybe", nil)))
+	if rec.Code != http.StatusBadRequest {
+		t.Errorf("status %d", rec.Code)
 	}
 }
 

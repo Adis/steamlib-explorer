@@ -122,7 +122,11 @@ export type GamesPage = {
 };
 
 export type Facet = { value: string; games: number };
-export type Facets = { genres: Facet[]; categories: Facet[] };
+export type Facets = {
+  genres: Facet[];
+  categories: Facet[];
+  ratings: Facet[]; // Steam ratings "9" down to "1"
+};
 
 /** One page of games; params are the query string /api/games accepts. */
 export const fetchGames = (params: URLSearchParams) =>
@@ -149,7 +153,11 @@ export const fetchDeveloperGames = (developer: string) =>
     `/api/developer-games?${new URLSearchParams({ developer })}`,
   );
 
-export const fetchFacets = () => request<Facets>("/api/facets");
+/**
+ * Genres, categories and ratings with how many games each would show, given
+ * the filters in params (the query string /api/games accepts).
+ */
+export const fetchFacets = (params: URLSearchParams) => request<Facets>(`/api/facets?${params}`);
 
 /** The signed-in user's token for the MCP server (/mcp), used by AI assistants. */
 export type McpToken = {

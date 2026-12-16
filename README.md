@@ -261,7 +261,7 @@ In Postgres, genres and categories are `text[]` columns with GIN indexes, so fil
 | `GET /api/sync` | The latest sync (status, games seen, store details fetched of total, error) and library counts |
 | `GET /api/games` | One page of the signed-in user's games with store data, plus `total` matches (filters below) |
 | `GET /api/games/{appid}` | One game from the signed-in user's library, same fields as in the list; 404 if they don't own it |
-| `GET /api/facets` | Genres and store categories in the user's library with game counts, most common first |
+| `GET /api/facets` | Genres and store categories in the user's library, most common first, and the 9 Steam ratings. Takes the `/api/games` filters; each count is how many games would match with that option ticked too |
 | `GET /api/mcp-token` | Whether the signed-in user has an MCP token (`exists`, `created_at`) |
 | `POST /api/mcp-token` | Makes a new MCP token, replacing the old one, and returns it in `token` this once (JSON body) |
 | `DELETE /api/mcp-token` | Revokes the MCP token |

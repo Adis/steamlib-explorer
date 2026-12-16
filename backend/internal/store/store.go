@@ -254,6 +254,7 @@ type ListGamesRow struct {
 	PriceCents       *int32
 	PriceCurrency    *string
 	IsFree           bool
+	ReviewScore      *int32 // Steam's 1..9 rating; nil or 0 when there is none
 	ReviewScoreDesc  *string
 	ReviewPct        *float64
 	ReviewsTotal     *int32

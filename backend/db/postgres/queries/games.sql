@@ -10,7 +10,7 @@ SELECT
     -- The review page Steam links to, from the store details as fetched.
     COALESCE(a.details_raw->'metacritic'->>'url', '')::text AS metacritic_url,
     a.price_cents, a.price_currency, a.is_free,
-    a.review_score_desc, a.review_pct, a.reviews_total, a.details_status,
+    a.review_score, a.review_score_desc, a.review_pct, a.reviews_total, a.details_status,
     o.playtime_forever, o.playtime_2weeks, o.last_played_at,
     count(*) OVER () AS total_count
 FROM owned_games o
