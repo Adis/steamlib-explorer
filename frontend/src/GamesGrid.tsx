@@ -26,7 +26,7 @@ function GameCard({ game }: { game: Game }) {
       className="group flex h-full flex-col overflow-hidden panel rounded-xl border border-line bg-surface transition-[translate,box-shadow,border-color] duration-150 hover:border-line-strong"
     >
       <div className="flex flex-1 flex-col p-3">
-        <h3 className="truncate font-medium group-hover:text-link" title={game.name}>
+        <h3 className="line-clamp-2 font-medium group-hover:text-link" title={game.name}>
           {game.name}
         </h3>
         <Rating game={game} />
@@ -98,7 +98,11 @@ function Cover({ game }: { game: Game }) {
   );
 }
 
-/** Steam's rating in words, e.g. "Very Positive · 80%"; the review count shows on hover. */
+/**
+ * Steam's rating in words on its own line, e.g. "Very Positive", then the
+ * share and count of positive reviews, "80% of 1,234 reviews", so the
+ * numbers aren't the part a narrow card cuts off.
+ */
 function Rating({ game }: { game: Game }) {
   if (game.details_status === "pending")
     return <p className="mt-0.5 truncate text-xs text-faint">Store details not fetched yet</p>;
@@ -107,25 +111,33 @@ function Rating({ game }: { game: Game }) {
   if (!game.review_score_desc || game.review_pct === null)
     return <p className="mt-0.5 truncate text-xs text-faint">No user reviews</p>;
   return (
-    <p className="mt-0.5 truncate text-xs">
-      <ReviewLabel pct={game.review_pct}>{game.review_score_desc}</ReviewLabel>
-      <span className="text-faint" title={reviewDetail(game)}> · {Math.round(game.review_pct)}%</span>
-    </p>
+    <>
+      <p className="mt-0.5 text-xs">
+        <ReviewLabel pct={game.review_pct}>{game.review_score_desc}</ReviewLabel>
+      </p>
+      <p className="text-xs tabular-nums text-faint">
+        {reviewDetail(game)}
+        {game.reviews_total ? (game.reviews_total === 1 ? " review" : " reviews") : ""}
+      </p>
+    </>
   );
 }
 
 const MAX_GENRES = 2;
 
-/** Up to two genres as small tags along the bottom of the card, then "+N". */
+/**
+ * Up to two genres as small tags along the bottom of the card, then "+N".
+ * They wrap rather than cut a name short.
+ */
 function Genres({ game }: { game: Game }) {
   if (game.genres.length === 0) return null;
   const shown = game.genres.slice(0, MAX_GENRES);
   const more = game.genres.length - shown.length;
-  const tag = "min-w-0 truncate rounded-sm bg-raised px-2 py-0.5 text-[0.6875rem] text-muted";
+  const tag = "max-w-full truncate rounded-sm bg-raised px-2 py-0.5 text-[0.6875rem] text-muted";
   return (
     <>
       {/* "+1" means nothing read aloud: screen readers get every genre instead. */}
-      <ul aria-hidden className="flex gap-1 border-t border-line pt-2.5" title={game.genres.join(", ")}>
+      <ul aria-hidden className="flex flex-wrap gap-1 border-t border-line pt-2.5" title={game.genres.join(", ")}>
         {shown.map((g) => (
           <li key={g} className={tag}>
             {g}
