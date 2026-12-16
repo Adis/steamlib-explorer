@@ -22,7 +22,7 @@ export default function Settings({ signedIn }: { signedIn: boolean }) {
   // One theme choice, offered in two sections: Theme and Accessibility.
   const [theme, setTheme] = useTheme();
   return (
-    <article className="mx-auto max-w-3xl space-y-8">
+    <article className="readable mx-auto max-w-3xl space-y-8">
       <header>
         <a href="#" className="text-sm text-link hover:text-link-hover">
           {signedIn ? "← Back to your library" : "← Back to sign in"}
