@@ -24,6 +24,20 @@ export function formatDate(iso: string) {
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }
 
+/**
+ * A date as the Steam store writes it ("21 Aug, 2012", "Aug 21, 2012",
+ * "May 16 2026") in the app's own "21 Aug 2012" form. Text that isn't a
+ * whole date ("Coming soon", "Q1 2027") is returned as it is.
+ */
+export function formatStoreDate(text: string) {
+  const day = /\b(\d{1,2})\b/.exec(text)?.[1];
+  const year = /\b(\d{4})\b/.exec(text)?.[1];
+  const mon = /\b([A-Za-z]{3})[a-z]*\.?\b/.exec(text)?.[1];
+  const m = mon ? MONTHS.findIndex((x) => x.toLowerCase() === mon.toLowerCase()) : -1;
+  if (!day || !year || m < 0) return text;
+  return `${Number(day)} ${MONTHS[m]} ${year}`;
+}
+
 export function formatDateTime(iso: string) {
   const d = new Date(iso);
   const hh = String(d.getHours()).padStart(2, "0");

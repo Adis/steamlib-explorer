@@ -5,7 +5,7 @@ import { ApiError, fetchDeveloperGames, fetchGame, type DeveloperGame, type Game
 import { formatHours, ReviewLabel, reviewDetail } from "./GamesTable.tsx";
 import Screenshots from "./Screenshots.tsx";
 import { steamArtCandidates } from "./steamArt.ts";
-import { ErrorBox, formatDate, isNewRelease, NewBadge } from "./ui.tsx";
+import { ErrorBox, formatDate, formatStoreDate, isNewRelease, NewBadge } from "./ui.tsx";
 
 /** The address of a game's details page; the explorer's filters stay in the query string. */
 export const gameHref = (appid: number) => `#game/${appid}`;
@@ -243,7 +243,7 @@ function Facts({ game }: { game: Game }) {
           ) : game.release_date ? (
             formatDate(game.release_date + "T00:00:00")
           ) : (
-            game.release_date_text || <Faint>–</Faint>
+            (game.release_date_text && formatStoreDate(game.release_date_text)) || <Faint>–</Faint>
           )}
         </Fact>
         <Fact label="Price">{formatPrice(game) ?? <Faint>–</Faint>}</Fact>
@@ -438,7 +438,7 @@ function DeveloperGameCard({ game }: { game: DeveloperGame }) {
           )}
         </span>
         <span className="mt-auto flex items-center justify-between gap-2 pt-1 text-xs text-faint">
-          <span className="truncate">{game.released_text}</span>
+          <span className="truncate">{game.released_text && formatStoreDate(game.released_text)}</span>
           {!game.owned && <ExternalLinkIcon className="h-3 w-3" />}
         </span>
       </div>
