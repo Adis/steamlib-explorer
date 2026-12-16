@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookIcon, CheckIcon, ExternalLinkIcon } from "./icons.tsx";
+import { BookIcon, CheckIcon, ExternalLinkIcon, PlayIcon } from "./icons.tsx";
 import { ApiError, fetchDeveloperGames, fetchGame, type DeveloperGame, type Game, type GamesPage } from "./api.ts";
 import { formatHours, ReviewLabel, reviewDetail } from "./GamesTable.tsx";
 import Screenshots from "./Screenshots.tsx";
@@ -142,14 +142,23 @@ function Overview({ game }: { game: Game }) {
           <p className="text-[0.9375rem] leading-relaxed text-muted">{decodeEntities(game.short_description)}</p>
         )}
         <div className="mt-auto flex flex-wrap gap-2 pt-1">
-          {/* steam:// links are handled by the Steam client when it's installed. */}
+          {/* steam:// links are handled by the Steam client when it's installed.
+              run starts the game, and offers to install it first if needed. */}
           <a
-            href={`steam://nav/games/details/${game.appid}`}
-            title="Opens this game in the Steam app. Needs Steam installed on this computer."
+            href={`steam://run/${game.appid}`}
+            title="Starts the game in the Steam app, or offers to install it first. Needs Steam installed on this computer."
             className="btn-action inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-on-accent hover:bg-accent-hover"
           >
+            <PlayIcon className="h-6 w-6" />
+            Play
+          </a>
+          <a
+            href={`steam://nav/games/details/${game.appid}`}
+            title="Shows this game in your Steam library. Needs Steam installed on this computer."
+            className="btn-action inline-flex items-center gap-2 rounded-md border border-line-strong px-4 py-2 text-sm font-medium text-fg hover:bg-raised"
+          >
             <BookIcon className="h-6 w-6" />
-            Open in library
+            Open in Steam
           </a>
           <a
             href={game.store_url}

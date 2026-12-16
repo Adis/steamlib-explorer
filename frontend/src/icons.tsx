@@ -18,6 +18,7 @@ import grid from "@hackernoon/pixel-icon-library/icons/SVG/regular/grid.svg?raw"
 import lock from "@hackernoon/pixel-icon-library/icons/SVG/regular/lock.svg?raw";
 import logout from "@hackernoon/pixel-icon-library/icons/SVG/regular/logout.svg?raw";
 import minus from "@hackernoon/pixel-icon-library/icons/SVG/regular/minus.svg?raw";
+import play from "@hackernoon/pixel-icon-library/icons/SVG/regular/play.svg?raw";
 import questionCircle from "@hackernoon/pixel-icon-library/icons/SVG/regular/question-circle.svg?raw";
 import refresh from "@hackernoon/pixel-icon-library/icons/SVG/regular/refresh.svg?raw";
 import thumbsDown from "@hackernoon/pixel-icon-library/icons/SVG/regular/thumbsdown.svg?raw";
@@ -58,6 +59,7 @@ export const CheckIcon = pixelIcon(check);
 export const CloseIcon = pixelIcon(times);
 export const CopyIcon = pixelIcon(copy);
 export const ExternalLinkIcon = pixelIcon(externalLink);
+export const PlayIcon = pixelIcon(play);
 export const HelpIcon = pixelIcon(questionCircle);
 export const KeyIcon = pixelIcon(lock); // the set has no key; a lock says "secret" too
 export const MixedIcon = pixelIcon(minus);
