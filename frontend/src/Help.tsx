@@ -179,7 +179,7 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
         <ol className="list-decimal space-y-1 pl-6">
           <li>
             Sign in, open <a href="#settings" className="text-link hover:text-link-hover">Settings</a>{" "}
-            and find <strong>AI assistants (MCP)</strong>.
+            and open <strong>Advanced</strong> to find <strong>AI assistants (MCP)</strong>.
           </li>
           <li>
             Press <strong>Make token</strong> and copy the token straight away. The app keeps
