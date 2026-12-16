@@ -34,7 +34,15 @@ const columns = [
     id: "playtime",
     header: "Hours played",
     cell: ({ getValue }) =>
-      getValue() > 0 ? formatHours(getValue()) : <Muted>never played</Muted>,
+      getValue() > 0 ? (
+        formatHours(getValue())
+      ) : (
+        // A quiet dash, so the column doesn't fill up with words; read as "never played".
+        <Muted>
+          <span aria-hidden>–</span>
+          <span className="sr-only">never played</span>
+        </Muted>
+      ),
     meta: { numeric: true },
   }),
   col.accessor("playtime_2weeks_minutes", {
@@ -88,10 +96,15 @@ type Props = {
   sort: string;
   descending: boolean;
   onSort: (sort: string, order: "asc" | "desc" | null) => void;
+  /** Only unplayed games are listed: the play columns would all be empty. */
+  unplayedOnly?: boolean;
 };
 
-export default function GamesTable({ games, sort, descending, onSort }: Props) {
-  const { hidden } = useTableColumns();
+const PLAY_COLUMNS = ["playtime", "recent", "last_played"];
+
+export default function GamesTable({ games, sort, descending, onSort, unplayedOnly = false }: Props) {
+  const { hidden: chosenHidden } = useTableColumns();
+  const hidden = unplayedOnly ? [...chosenHidden, ...PLAY_COLUMNS] : chosenHidden;
   // Sorting and paging happen in the database; the table only renders a page.
   const table = useReactTable({
     data: games,
