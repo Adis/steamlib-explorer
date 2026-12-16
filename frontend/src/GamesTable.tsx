@@ -32,14 +32,14 @@ const columns = [
   }),
   col.accessor("playtime_minutes", {
     id: "playtime",
-    header: "Playtime",
+    header: "Hours played",
     cell: ({ getValue }) =>
       getValue() > 0 ? formatHours(getValue()) : <Muted>never played</Muted>,
     meta: { numeric: true },
   }),
   col.accessor("playtime_2weeks_minutes", {
     id: "recent",
-    header: "2 weeks",
+    header: "Last 2 weeks",
     cell: ({ getValue }) => (getValue() > 0 ? formatHours(getValue()) : <Muted>–</Muted>),
     meta: { numeric: true },
   }),
@@ -54,7 +54,7 @@ const columns = [
   }),
   col.accessor("review_pct", {
     id: "review",
-    header: "Reviews",
+    header: "Steam reviews",
     cell: ({ row }) => <ReviewCell game={row.original} />,
     meta: { numeric: true },
   }),
@@ -129,7 +129,7 @@ export default function GamesTable({ games, sort, descending, onSort }: Props) {
                     key={h.id}
                     scope="col"
                     aria-sort={sorted ? (sorted === "desc" ? "descending" : "ascending") : undefined}
-                    className={`whitespace-nowrap px-2 py-2.5 font-semibold xl:px-3 ${numeric ? "text-right" : ""} ${wideOnlyClass(h.column.columnDef.meta)}`}
+                    className={`px-2 py-2.5 align-bottom xl:whitespace-nowrap font-semibold xl:px-3 ${numeric ? "text-right" : ""} ${wideOnlyClass(h.column.columnDef.meta)}`}
                   >
                     {sortable ? (
                       <button

@@ -168,7 +168,7 @@ export default function FilterPanel({ params, setParam, clearFilters }: Props) {
       )}
       {isShown("features") && (
         <FacetList
-          title="Features"
+          title="Steam features"
           facets={facets.data?.categories}
           selected={params.getAll("category")}
           onChange={(v) => setParam("category", v)}

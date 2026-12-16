@@ -259,10 +259,10 @@ function ViewSwitch({ view, onChange }: { view: View; onChange: (v: View) => voi
 /** Sort keys accepted by GET /api/games; the table sorts from its headers. */
 const SORTS: [string, string][] = [
   ["name", "Name"],
-  ["playtime", "Playtime"],
-  ["recent", "Played in last 2 weeks"],
+  ["playtime", "Hours played"],
+  ["recent", "Last 2 weeks"],
   ["last_played", "Last played"],
-  ["review", "Reviews"],
+  ["review", "Steam reviews"],
   ["metacritic", "Metacritic"],
   ["release", "Release date"],
 ];

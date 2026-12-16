@@ -7,13 +7,13 @@ import { useState } from "react";
 export const SIDEBAR_FILTERS = [
   { id: "search", label: "Search by name" },
   { id: "played", label: "Played" },
-  { id: "playtime", label: "Playtime" },
+  { id: "playtime", label: "Hours played" },
   { id: "reviews", label: "Steam reviews" },
   { id: "metacritic", label: "Metacritic" },
   { id: "year", label: "Release year" },
   { id: "platforms", label: "Platforms" },
   { id: "genres", label: "Genres" },
-  { id: "features", label: "Features" },
+  { id: "features", label: "Steam features" },
 ] as const;
 
 export type SidebarFilterId = (typeof SIDEBAR_FILTERS)[number]["id"];
