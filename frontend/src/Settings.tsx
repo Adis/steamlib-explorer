@@ -1,4 +1,6 @@
-import { CheckIcon } from "./icons.tsx";
+import { useQuery } from "@tanstack/react-query";
+import { fetchMcpToken } from "./api.ts";
+import { CheckIcon, NextIcon } from "./icons.tsx";
 import McpAccess from "./McpAccess.tsx";
 import { SIDEBAR_FILTERS, useSidebarFilters } from "./sidebarFilters.ts";
 import { TABLE_COLUMNS, useTableColumns } from "./tableColumns.ts";
@@ -45,7 +47,13 @@ export default function Settings({ signedIn }: { signedIn: boolean }) {
             Very strong contrast for all text, bold edges and a thick focus ring. Picking one
             replaces the theme above.
           </p>
-          <ThemeOptions themes={THEMES.filter(isAccessible)} theme={theme} setTheme={setTheme} />
+          <ThemeOptions
+            themes={THEMES.filter(isAccessible)}
+            theme={theme}
+            setTheme={setTheme}
+            // Two long names: wider tiles so "High contrast dark" fits on one line.
+            className="grid max-w-md grid-cols-2 gap-3"
+          />
         </fieldset>
         <TextSizePicker />
         <ColorVisionPicker />
@@ -60,12 +68,33 @@ export default function Settings({ signedIn }: { signedIn: boolean }) {
         <TableColumnToggles />
       </section>
 
-      {signedIn && (
-        <section className="panel rounded-xl border border-line bg-surface p-5">
-          <McpAccess />
-        </section>
-      )}
+      {signedIn && <Advanced />}
     </article>
+  );
+}
+
+/**
+ * Settings most people never need, folded away: for now the AI assistant
+ * (MCP) token. Open from the start once a token exists.
+ */
+function Advanced() {
+  const token = useQuery({ queryKey: ["mcp-token"], queryFn: fetchMcpToken });
+  return (
+    <details
+      open={token.data?.exists || undefined}
+      className="group/adv panel rounded-xl border border-line bg-surface"
+    >
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl p-5 [&::-webkit-details-marker]:hidden">
+        <NextIcon className="h-4 w-4 shrink-0 text-muted transition-transform group-open/adv:rotate-90" />
+        <span>
+          <span className="heading block">Advanced</span>
+          <span className="mt-0.5 block text-sm text-muted">AI assistants (MCP)</span>
+        </span>
+      </summary>
+      <div className="border-t border-line p-5">
+        <McpAccess />
+      </div>
+    </details>
   );
 }
 
@@ -74,13 +103,15 @@ function ThemeOptions({
   themes,
   theme,
   setTheme,
+  className = "grid grid-cols-2 gap-3 sm:grid-cols-5",
 }: {
   themes: readonly Theme[];
   theme: ThemeId;
   setTheme: (id: ThemeId) => void;
+  className?: string;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+    <div className={className}>
       {themes.map((t) => {
         const selected = theme === t.id;
         return (
@@ -227,7 +258,7 @@ function ReduceMotionSwitch() {
     <div className="mt-6">
       <SwitchRow
         label="Reduce motion"
-        description="Turns off animations: the card lift and cover zoom on hover, and the spinning sync icon. Follows your system setting until you change it here."
+        description="Turns off animations: the card lift on hover, the spinning sync icon and the progress bar. Follows your system setting until you change it here."
         on={on}
         setOn={setOn}
       />
