@@ -125,6 +125,20 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
         </p>
       </Section>
 
+      <Section id="sync" title="Syncing your library">
+        <p>
+          Sync library reads the list of games you own from Steam, then fetches
+          store details and reviews for games that are new to the app and for
+          games whose store data is more than 30 days old. That takes about 3
+          seconds per game, so the first sync of a big library can take a while;
+          later ones are quicker. Syncing only happens when you press the button.
+        </p>
+        <p>
+          A <span className="label-caps rounded-md bg-accent px-1.5 py-0.5 text-on-accent">New</span> badge
+          marks games released in the last six months.
+        </p>
+      </Section>
+
       <Section id="keyboard" title="Keyboard shortcuts">
         <p>Single keys work anywhere except while typing in a box.</p>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">

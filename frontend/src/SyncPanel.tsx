@@ -189,6 +189,11 @@ function Stats({ stats, run }: { stats: SyncStatus["stats"]; run: SyncRun | null
           </CountLink>
         </li>
       ))}
+      <li>
+        <a href="#help/sync" className="text-link hover:text-link-hover">
+          How syncing works
+        </a>
+      </li>
     </ul>
   );
 }
