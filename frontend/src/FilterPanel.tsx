@@ -142,7 +142,8 @@ export default function FilterPanel({ params, setParam, clearFilters }: Props) {
 
       {isShown("platforms") && (
         <Group title="Platforms">
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
+          {/* One per line, like the other checkbox groups: side by side they wrapped raggedly. */}
+          <div>
             {[
               ["windows", "Windows"],
               ["mac", "macOS"],
