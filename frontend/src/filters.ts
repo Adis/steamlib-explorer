@@ -102,15 +102,19 @@ export function facetParams(p: UrlParams): URLSearchParams {
   return out;
 }
 
-/** Number of active filters, ignoring sorting and paging. */
+/**
+ * Number of active filters, ignoring sorting, paging and whether games with
+ * few reviews are included: that is a view choice like sorting, so "all my
+ * games" (the library panel's count) doesn't read as a filtered list.
+ */
 export function activeFilterCount(p: UrlParams) {
-  const ignore = ["sort", "order", "limit", "page"];
+  const ignore = ["sort", "order", "limit", "page", "few_reviews"];
   return [...p.entries()].filter(([k, v]) => !ignore.includes(k) && v !== "")
     .length;
 }
 
-/** Parameters kept when a library panel count replaces the filters. */
-const VIEW_KEEP = ["sort", "order", "limit"];
+/** Parameters kept when filters are cleared or a library count replaces them. */
+const VIEW_KEEP = ["sort", "order", "limit", "few_reviews"];
 
 /**
  * The explorer link for a library panel count: only these filters, plus
@@ -241,7 +245,7 @@ export function useUrlParams() {
     [commit],
   );
 
-  /** Clears every filter but keeps sorting and page size. */
+  /** Clears every filter but keeps sorting, page size and the few-reviews choice. */
   const clearFilters = useCallback(() => {
     const next = new URLSearchParams();
     for (const k of VIEW_KEEP) {
