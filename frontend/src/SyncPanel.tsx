@@ -31,10 +31,10 @@ export default function SyncPanel() {
 
   return (
     <section className="panel rounded-xl border border-line bg-surface px-5 py-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-6 gap-y-1">
           <h2 className="heading">Your library</h2>
-          {stats && <Backlog stats={stats} />}
+          {stats && <Totals stats={stats} />}
         </div>
         <button
           onClick={() => sync.mutate()}
@@ -46,6 +46,8 @@ export default function SyncPanel() {
           {running ? "Syncing…" : "Sync library"}
         </button>
       </div>
+
+      {stats && stats.games > 0 && <Backlog stats={stats} />}
 
       {run && (running || run.status === "error") && <Progress run={run} />}
 
@@ -164,7 +166,7 @@ function Stats({ stats, run }: { stats: SyncStatus["stats"]; run: SyncRun | null
     { label: "failed", value: stats.failed, problem: true, filters: { details: "error" } },
   ];
   return (
-    <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 text-xs text-faint">
+    <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-faint">
       {!run && <li>never synced</li>}
       {run && run.status !== "running" && (
         <li>
@@ -234,41 +236,41 @@ function Blocks({ filled, className, small = false }: { filled: number; classNam
   );
 }
 
+/** Games and hours played, beside the panel title. */
+function Totals({ stats }: { stats: SyncStatus["stats"] }) {
+  const hours = Math.round(stats.playtime_minutes / 60);
+  const big = "text-xl font-semibold tabular-nums text-fg";
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm text-muted">
+      <CountLink filters={{}} title="Show all your games, including those with few reviews">
+        <span className={big}>{stats.games.toLocaleString()}</span> {stats.games === 1 ? "game" : "games"}
+      </CountLink>
+      {stats.games > 0 && (
+        <span>
+          <span className={big}>{hours.toLocaleString()}</span> {hours === 1 ? "hour" : "hours"} played
+        </span>
+      )}
+    </p>
+  );
+}
+
 /**
- * What's in the library: games and hours played, then the backlog as a
- * block bar of played vs never played. Each count links to those games.
+ * The backlog on one line: played, a block bar of played vs never played,
+ * never played. Each count links to those games.
  */
 function Backlog({ stats }: { stats: SyncStatus["stats"] }) {
   const never = stats.games - stats.played;
-  const hours = Math.round(stats.playtime_minutes / 60);
-  const big = "text-2xl font-semibold tabular-nums text-fg";
   return (
-    <div className="mt-3 max-w-3xl">
-      <p className="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm text-muted">
-        <CountLink filters={{}} title="Show all your games, including those with few reviews">
-          <span className={big}>{stats.games.toLocaleString()}</span> {stats.games === 1 ? "game" : "games"}
-        </CountLink>
-        {stats.games > 0 && (
-          <span>
-            <span className={big}>{hours.toLocaleString()}</span> {hours === 1 ? "hour" : "hours"} played
-          </span>
-        )}
-      </p>
-      {stats.games > 0 && (
-        <>
-          <div className="mt-3">
-            <Blocks filled={stats.played / stats.games} className="bg-accent" />
-          </div>
-          <p className="mt-2 flex flex-wrap justify-between gap-x-4 text-sm text-muted">
-            <CountLink filters={{ played: "true" }} title="Show the games you have played">
-              <span className="font-medium tabular-nums text-fg">{stats.played.toLocaleString()}</span> played
-            </CountLink>
-            <CountLink filters={{ played: "false" }} title="Show the games you have never played">
-              <span className="font-medium tabular-nums text-fg">{never.toLocaleString()}</span> never played
-            </CountLink>
-          </p>
-        </>
-      )}
+    <div className="mt-3 flex max-w-3xl items-center gap-3 text-sm text-muted">
+      <CountLink filters={{ played: "true" }} title="Show the games you have played" className="shrink-0">
+        <span className="font-medium tabular-nums text-fg">{stats.played.toLocaleString()}</span> played
+      </CountLink>
+      <div className="min-w-24 flex-1">
+        <Blocks filled={stats.played / stats.games} className="bg-accent" />
+      </div>
+      <CountLink filters={{ played: "false" }} title="Show the games you have never played" className="shrink-0">
+        <span className="font-medium tabular-nums text-fg">{never.toLocaleString()}</span> never played
+      </CountLink>
     </div>
   );
 }
