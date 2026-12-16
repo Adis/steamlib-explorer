@@ -78,6 +78,13 @@ export default function FilterPanel({ params, setParam, clearFilters }: Props) {
 
       {isShown("reviews") && (
         <Group title="Steam reviews">
+          <RatingPresets
+            ratings={ratings}
+            onPick={(set) => {
+              setParam("min_review_score", null);
+              setParam("review_score", set);
+            }}
+          />
           {REVIEW_RATINGS.map(([value, label]) => (
             <Check
               key={value}
@@ -339,6 +346,35 @@ function Check({
       <span className="flex-1">{label}</span>
       {count !== undefined && <span className="tabular-nums text-faint">{count}</span>}
     </label>
+  );
+}
+
+const RATING_PRESETS: (readonly [string, string[]])[] = [
+  ["Positive and up", ["9", "8", "7", "6"]],
+  ["Mixed", ["5"]],
+  ["Negative and down", ["4", "3", "2", "1"]],
+];
+
+/** One-click rating groups above the nine boxes; clicking the active one clears it. */
+function RatingPresets({ ratings, onPick }: { ratings: string[]; onPick: (set: string[]) => void }) {
+  const current = [...ratings].sort().join();
+  return (
+    <div className="mb-2 flex flex-wrap gap-1 text-xs" role="group" aria-label="Rating presets">
+      {RATING_PRESETS.map(([label, set]) => {
+        const active = [...set].sort().join() === current;
+        return (
+          <button
+            key={label}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onPick(active ? [] : set)}
+            className={`rounded-sm border px-1.5 py-0.5 ${active ? "border-accent bg-raised font-semibold text-fg" : "border-line-strong text-muted hover:border-faint hover:text-fg"}`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
