@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { fetchGames } from "./api.ts";
 import ActiveFilters from "./ActiveFilters.tsx";
 import FilterPanel from "./FilterPanel.tsx";
+import { useShortcut } from "./shortcuts.ts";
 import GamesGrid from "./GamesGrid.tsx";
 import GamesTable from "./GamesTable.tsx";
 import { CardsIcon, TableIcon, type Icon } from "./icons.tsx";
@@ -40,6 +41,11 @@ export default function Explorer() {
   const limit = limitOf(params);
   const data = games.data;
   const pages = data ? Math.max(1, Math.ceil(data.total / limit)) : 1;
+  // [ and ] turn the page.
+  useShortcut(["[", "]"], (key) => {
+    const next = key === "]" ? page + 1 : page - 1;
+    if (next >= 1 && next <= pages) setPage(next);
+  });
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row">

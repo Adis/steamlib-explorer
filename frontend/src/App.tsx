@@ -8,6 +8,7 @@ import Settings from "./Settings.tsx";
 import Setup from "./Setup.tsx";
 import SyncPanel from "./SyncPanel.tsx";
 import { ErrorBox } from "./ui.tsx";
+import { focusSearch, useShortcut } from "./shortcuts.ts";
 import { BookIcon, HelpIcon, SettingsIcon, SignOutIcon, type Icon } from "./icons.tsx";
 
 export default function App() {
@@ -31,6 +32,23 @@ export default function App() {
   // The game pages opened one from another ("More from" links), so a game
   // page can offer "Back to <previous game>".
   const gameTrail = useGameTrail(page, gameId);
+
+  // 1, 2 and 3 open Help, the library and Settings, as the Retro DOS theme's
+  // function-key bar shows; "/" goes to the name search.
+  useShortcut(
+    ["1", "2", "3", "/"],
+    (key) => {
+      if (key === "/") {
+        if (focusSearch()) return;
+        window.location.hash = "";
+        // The explorer renders on the next frame; focus its search then.
+        setTimeout(focusSearch, 50);
+        return;
+      }
+      window.location.hash = { "1": "help", "2": "", "3": "settings" }[key] ?? "";
+    },
+    me.data != null && !needsKey,
+  );
 
   useEffect(() => {
     if (page !== "") return;

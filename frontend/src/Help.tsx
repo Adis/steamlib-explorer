@@ -125,6 +125,33 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
         </p>
       </Section>
 
+      <Section id="keyboard" title="Keyboard shortcuts">
+        <p>Single keys work anywhere except while typing in a box.</p>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+          {[
+            ["/", "Search games by name"],
+            ["1", "Help"],
+            ["2", "Your library"],
+            ["3", "Settings"],
+            ["[  ]", "Previous and next page of games"],
+          ].map(([key, what]) => (
+            <div key={key} className="contents">
+              <dt>
+                {key.split("  ").map((k) => (
+                  <kbd key={k} className="mr-1 rounded border border-line-strong bg-raised px-1.5 py-px font-mono text-sm">
+                    {k}
+                  </kbd>
+                ))}
+              </dt>
+              <dd className="text-muted">{what}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="text-muted">
+          The Retro DOS theme shows 1, 2 and 3 along the bottom of the screen.
+        </p>
+      </Section>
+
       <Section id="ai-assistants" title="Ask an AI assistant about your library">
         <p>
           The app can let an AI assistant read your library, so you can ask
