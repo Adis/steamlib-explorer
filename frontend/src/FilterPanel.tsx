@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { fetchFacets, type Facet } from "./api.ts";
 import {
@@ -71,7 +71,8 @@ export default function FilterPanel({ params, setParam, clearFilters }: Props) {
             minKey="min_hours"
             maxKey="max_hours"
             step="any"
-            placeholder={["0", "any"]}
+            placeholder={["min", "max"]}
+            labels={["Fewest hours played", "Most hours played"]}
           />
         </Group>
       )}
@@ -131,7 +132,10 @@ export default function FilterPanel({ params, setParam, clearFilters }: Props) {
             minKey="from_year"
             maxKey="to_year"
             step="1"
-            placeholder={["from", "to"]}
+            placeholder={["earliest", "latest"]}
+            labels={["Released from year", "Released up to year"]}
+            // The API ignores anything but a whole year: say so instead of silently not filtering.
+            invalidHint={(v) => (/^\d{4}$/.test(v) ? null : "Enter a 4-digit year, like 2015.")}
           />
         </Group>
       )}
@@ -240,31 +244,43 @@ function Range(props: {
   maxKey: string;
   step: string;
   placeholder: [string, string];
+  labels: [string, string];
+  /** A message for a value the filter can't use, or null when it's fine. */
+  invalidHint?: (value: string) => string | null;
 }) {
-  const { params, setParam, minKey, maxKey, step, placeholder } = props;
+  const { params, setParam, minKey, maxKey, step, placeholder, labels, invalidHint } = props;
+  const hintId = useId();
+  const hints = [minKey, maxKey].map((k) => {
+    const v = params.get(k);
+    return v && invalidHint ? invalidHint(v) : null;
+  });
+  const hint = hints.find(Boolean) ?? null;
   return (
-    <div className="flex items-center gap-2">
-      <input
-        type="number"
-        min={0}
-        step={step}
-        value={params.get(minKey) ?? ""}
-        onChange={(e) => setParam(minKey, e.target.value || null)}
-        placeholder={placeholder[0]}
-        aria-label={`${minKey.replace("_", " ")}`}
-        className={inputClass}
-      />
-      <span className="text-faint">to</span>
-      <input
-        type="number"
-        min={0}
-        step={step}
-        value={params.get(maxKey) ?? ""}
-        onChange={(e) => setParam(maxKey, e.target.value || null)}
-        placeholder={placeholder[1]}
-        aria-label={`${maxKey.replace("_", " ")}`}
-        className={inputClass}
-      />
+    <div>
+      <div className="flex items-center gap-2">
+        {[minKey, maxKey].map((key, i) => (
+          <Fragment key={key}>
+            {i === 1 && <span className="text-faint">to</span>}
+            <input
+              type="number"
+              min={0}
+              step={step}
+              value={params.get(key) ?? ""}
+              onChange={(e) => setParam(key, e.target.value || null)}
+              placeholder={placeholder[i]}
+              aria-label={labels[i]}
+              aria-invalid={hints[i] ? true : undefined}
+              aria-describedby={hints[i] ? hintId : undefined}
+              className={inputClass}
+            />
+          </Fragment>
+        ))}
+      </div>
+      {hint && (
+        <p id={hintId} className="mt-1 text-xs text-warn-fg">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
