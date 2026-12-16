@@ -172,6 +172,9 @@ function Overview({ game }: { game: Game }) {
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
+        <p className="text-xs text-faint">
+          Play and Open in Steam need the Steam app on this computer. Play offers to install the game if needed.
+        </p>
       </div>
     </section>
   );
