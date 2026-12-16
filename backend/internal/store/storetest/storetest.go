@@ -259,6 +259,7 @@ func testListGames(t *testing.T, s store.Store) {
 	r := rows[0]
 	if r.Name != "Alpha" || !slices.Equal(r.Genres, []string{"Action", "Indie"}) || !slices.Equal(r.Developers, []string{"Dev"}) ||
 		r.Publishers == nil || len(r.Publishers) != 0 || r.ReviewPct == nil || *r.ReviewPct != 95 ||
+		r.ReviewScore == nil || *r.ReviewScore != 7 ||
 		r.ReleaseDate == nil || !r.ReleaseDate.Equal(*date("2015-05-01")) ||
 		r.LastPlayedAt == nil || !r.LastPlayedAt.Equal(*date("2024-01-01")) || r.PlaytimeForever != 600 || r.DetailsStatus != "ok" {
 		t.Errorf("first row = %+v", r)

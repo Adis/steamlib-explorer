@@ -95,6 +95,13 @@ export function apiParams(p: UrlParams): URLSearchParams {
   return out;
 }
 
+/** The /api/facets query: the games query without sorting or paging. */
+export function facetParams(p: UrlParams): URLSearchParams {
+  const out = apiParams(p);
+  for (const k of ["sort", "order", "limit", "offset"]) out.delete(k);
+  return out;
+}
+
 /** Number of active filters, ignoring sorting and paging. */
 export function activeFilterCount(p: UrlParams) {
   const ignore = ["sort", "order", "limit", "page"];

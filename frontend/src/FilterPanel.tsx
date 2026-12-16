@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { fetchFacets, type Facet } from "./api.ts";
 import {
   activeFilterCount,
+  facetParams,
   MIN_REVIEWS,
   REVIEW_RATINGS,
   selectedRatings,
@@ -18,7 +19,14 @@ type Props = {
 };
 
 export default function FilterPanel({ params, setParam, clearFilters }: Props) {
-  const facets = useQuery({ queryKey: ["facets"], queryFn: fetchFacets });
+  // Counts follow the other filters; the old ones stay up while new ones load.
+  const facetQuery = facetParams(params);
+  const facets = useQuery({
+    queryKey: ["facets", facetQuery.toString()],
+    queryFn: () => fetchFacets(facetQuery),
+    placeholderData: keepPreviousData,
+  });
+  const ratingCounts = new Map(facets.data?.ratings.map((f) => [f.value, f.games]));
   const active = activeFilterCount(params);
   const { isShown } = useSidebarFilters();
   const ratings = selectedRatings(params);
@@ -74,6 +82,7 @@ export default function FilterPanel({ params, setParam, clearFilters }: Props) {
             <Check
               key={value}
               label={label}
+              count={ratingCounts.get(value)}
               checked={ratings.includes(value)}
               onChange={() => {
                 // Links from before the checkboxes used min_review_score; the
@@ -300,6 +309,10 @@ function Segmented({
   );
 }
 
+/**
+ * A checkbox with an optional count of the games it would show. An unticked
+ * option that would show none is greyed out and can't be ticked.
+ */
 function Check({
   label,
   checked,
@@ -311,9 +324,18 @@ function Check({
   onChange: () => void;
   count?: number;
 }) {
+  const dead = count === 0 && !checked;
   return (
-    <label className="-mx-1 flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 hover:bg-surface">
-      <input type="checkbox" checked={checked} onChange={onChange} className="h-3.5 w-3.5 accent-(--color-accent)" />
+    <label
+      className={`-mx-1 flex items-center gap-2 rounded px-1 py-0.5 ${dead ? "text-faint" : "cursor-pointer hover:bg-surface"}`}
+    >
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={onChange}
+        disabled={dead}
+        className="h-3.5 w-3.5 accent-(--color-accent)"
+      />
       <span className="flex-1">{label}</span>
       {count !== undefined && <span className="tabular-nums text-faint">{count}</span>}
     </label>
