@@ -87,13 +87,16 @@ export function isNewRelease(
   return released >= cutoff && released <= today;
 }
 
-/** Small "New" pill for games released in the last six months. */
+/**
+ * Small "New" tag for games released in the last six months. Outlined, so
+ * filled accent stays for actions and "Recently played".
+ */
 export function NewBadge({ game, className = "" }: { game: { release_date: string | null }; className?: string }) {
   const title = game.release_date ? `Released ${formatDate(game.release_date + "T00:00:00")}` : undefined;
   return (
     <span
       title={title}
-      className={`new-badge label-caps inline-block rounded-md bg-accent px-1.5 py-0.5 text-on-accent ${className}`}
+      className={`new-badge label-caps inline-block rounded-md border border-accent bg-surface px-1.5 py-px text-fg ${className}`}
     >
       New<span className="sr-only"> release{title ? `, ${title.toLowerCase()}` : ""}</span>
     </span>
