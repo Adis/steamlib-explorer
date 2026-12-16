@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { fetchGames } from "./api.ts";
+import ActiveFilters from "./ActiveFilters.tsx";
 import FilterPanel from "./FilterPanel.tsx";
 import GamesGrid from "./GamesGrid.tsx";
 import GamesTable from "./GamesTable.tsx";
@@ -99,6 +100,8 @@ export default function Explorer() {
             </label>
           </div>
         </div>
+
+        <ActiveFilters params={params} setParam={setParam} />
 
         {games.isError && (
           <div role="alert" className="rounded-md border border-warn-line bg-warn-bg px-4 py-3 text-sm text-warn-fg">

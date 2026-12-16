@@ -46,6 +46,28 @@ const PASS_THROUGH = [
 ];
 
 export type UrlParams = URLSearchParams;
+
+/** Steam's own review ratings, review_score 9 down to 1. */
+export const REVIEW_RATINGS: (readonly [string, string])[] = [
+  ["9", "Overwhelmingly Positive"],
+  ["8", "Very Positive"],
+  ["7", "Positive"],
+  ["6", "Mostly Positive"],
+  ["5", "Mixed"],
+  ["4", "Mostly Negative"],
+  ["3", "Negative"],
+  ["2", "Very Negative"],
+  ["1", "Overwhelmingly Negative"],
+];
+
+/** Ticked ratings; an older min_review_score=N link ticks N and every better one. */
+export function selectedRatings(params: UrlParams): string[] {
+  const ticked = params.getAll("review_score");
+  if (ticked.length > 0) return ticked;
+  const min = Number(params.get("min_review_score"));
+  if (!min) return [];
+  return REVIEW_RATINGS.map(([v]) => v).filter((v) => Number(v) >= min);
+}
 export type SetParam = (key: string, value: string | string[] | null) => void;
 
 export function pageOf(p: UrlParams) {
