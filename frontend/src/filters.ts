@@ -107,10 +107,28 @@ export function facetParams(p: UrlParams): URLSearchParams {
  * few reviews are included: that is a view choice like sorting, so "all my
  * games" (the library panel's count) doesn't read as a filtered list.
  */
+/** URL keys that set one filter together: a range's two ends, or the ways to pick ratings. */
+const FILTER_GROUP: Record<string, string> = {
+  min_hours: "hours",
+  max_hours: "hours",
+  from_year: "year",
+  to_year: "year",
+  review_score: "rating",
+  min_review_score: "rating",
+};
+
+/**
+ * How many filters are in use, counting each filter once however many of
+ * its boxes are ticked: three genres are one filter, as are both ends of a
+ * range. The view choices (sort, page size, games with few reviews) don't count.
+ */
 export function activeFilterCount(p: UrlParams) {
   const ignore = ["sort", "order", "limit", "page", "few_reviews"];
-  return [...p.entries()].filter(([k, v]) => !ignore.includes(k) && v !== "")
-    .length;
+  const groups = new Set<string>();
+  for (const [k, v] of p.entries()) {
+    if (!ignore.includes(k) && v !== "") groups.add(FILTER_GROUP[k] ?? k);
+  }
+  return groups.size;
 }
 
 /** Parameters kept when filters are cleared or a library count replaces them. */
