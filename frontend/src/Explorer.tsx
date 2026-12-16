@@ -10,7 +10,9 @@ import {
   apiParams,
   DEFAULT_LIMIT,
   DEFAULT_SORT,
+  hidesFewReviews,
   limitOf,
+  MIN_REVIEWS,
   pageOf,
   useUrlParams,
 } from "./filters.ts";
@@ -27,6 +29,8 @@ export default function Explorer() {
     // Keep the old page on screen while the next one loads.
     placeholderData: keepPreviousData,
   });
+  const hidden = useHiddenFewReviews(params, games.data?.total);
+  const showHidden = () => setParam("few_reviews", "1");
 
   const sort = params.get("sort") || DEFAULT_SORT;
   const order = params.get("order");
@@ -58,12 +62,22 @@ export default function Explorer() {
           Games
         </h2>
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-          <p className="font-medium text-fg tabular-nums" aria-live="polite">
-            {data
-              ? `${data.total.toLocaleString()} ${data.total === 1 ? "game" : "games"}`
-              : "Loading games…"}
-            {games.isFetching && data && <span className="ml-2 text-faint">updating…</span>}
-          </p>
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <p className="font-medium text-fg tabular-nums" aria-live="polite">
+              {data
+                ? `${data.total.toLocaleString()} ${data.total === 1 ? "game" : "games"}`
+                : "Loading games…"}
+              {games.isFetching && data && <span className="ml-2 text-faint">updating…</span>}
+            </p>
+            {hidden > 0 && data && data.games.length > 0 && (
+              <p className="text-muted tabular-nums">
+                · {hidden.toLocaleString()} with fewer than {MIN_REVIEWS} reviews hidden.{" "}
+                <button onClick={showHidden} className="text-link hover:text-link-hover">
+                  Show {hidden === 1 ? "it" : "them"}
+                </button>
+              </p>
+            )}
+          </div>
           <div className="flex flex-wrap items-center gap-3">
             {view === "cards" && (
               <SortControl sort={sort} descending={descending} onSort={setSort} />
@@ -102,7 +116,24 @@ export default function Explorer() {
 
         {data && data.games.length === 0 && (
           <div className="rounded-xl border border-dashed border-line-strong bg-surface/50 p-10 text-center text-muted">
-            {filterCount > 0 ? (
+            {hidden > 0 ? (
+              <>
+                {filterCount > 0 ? "No games match these filters" : "No games to show"}, but{" "}
+                {hidden.toLocaleString()} {hidden === 1 ? "game" : "games"} with fewer than {MIN_REVIEWS} reviews{" "}
+                {hidden === 1 ? "does" : "do"}.{" "}
+                <button onClick={showHidden} className="text-link hover:text-link-hover">
+                  Show {hidden === 1 ? "it" : "them"}
+                </button>
+                {filterCount > 0 && (
+                  <>
+                    {" "}or{" "}
+                    <button onClick={clearFilters} className="text-link hover:text-link-hover">
+                      clear filters
+                    </button>
+                  </>
+                )}
+              </>
+            ) : filterCount > 0 ? (
               <>
                 No games match these filters.{" "}
                 <button onClick={clearFilters} className="text-link hover:text-link-hover">
@@ -148,6 +179,27 @@ export default function Explorer() {
       </section>
     </div>
   );
+}
+
+/**
+ * How many games the list leaves out for having fewer than MIN_REVIEWS
+ * reviews: the same query with them included, one row long, minus the shown
+ * total. 0 while either count is loading, or when none are hidden.
+ */
+function useHiddenFewReviews(params: URLSearchParams, shownTotal: number | undefined) {
+  const hiding = hidesFewReviews(params);
+  const withAll = new URLSearchParams(params);
+  withAll.set("few_reviews", "1");
+  withAll.delete("page");
+  const query = apiParams(withAll);
+  query.set("limit", "1");
+  const all = useQuery({
+    queryKey: ["games-total", query.toString()],
+    queryFn: () => fetchGames(query),
+    enabled: hiding,
+  });
+  if (!hiding || shownTotal === undefined || !all.data) return 0;
+  return Math.max(0, all.data.total - shownTotal);
 }
 
 type View = "table" | "cards";
