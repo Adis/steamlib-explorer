@@ -383,6 +383,13 @@
     translate: none;
   }
 
+  /* Running text on Help and Settings: about 65 to 75 characters a line, easier
+     to read than the panel's full width. Panels themselves stay wide. */
+  .readable p,
+  .readable li {
+    max-width: 65ch;
+  }
+
   /* A sideways strip scrolled by its own buttons (game screenshots). */
   .no-scrollbar {
     scrollbar-width: none;

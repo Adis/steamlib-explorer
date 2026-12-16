@@ -18,7 +18,7 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
     return () => clearTimeout(t);
   }, []);
   return (
-    <article className="mx-auto max-w-3xl space-y-8 text-[0.9375rem] leading-relaxed">
+    <article className="readable mx-auto max-w-3xl space-y-8 text-[0.9375rem] leading-relaxed">
       <header>
         <a href="#" className="text-sm text-link hover:text-link-hover">
           {signedIn ? "← Back to your library" : "← Back to sign in"}
