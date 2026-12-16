@@ -4,8 +4,9 @@ import { useEffect } from "react";
 export const AI_HELP_HREF = "#help/ai-assistants";
 
 /**
- * Help page: why Steam may not share a library and the two ways to fix it,
- * and how to let an AI assistant read the library. "#help/<id>" opens it at
+ * Help page: how to use the explorer and what Sync does, why Steam may not
+ * share a library and the two ways to fix it, keyboard shortcuts, and how to
+ * let an AI assistant read the library. "#help/<id>" opens it at
  * the section with that id.
  */
 export default function Help({ signedIn }: { signedIn: boolean }) {
@@ -24,6 +25,53 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
         </a>
         <h2 className="page-title mt-3 text-2xl">Help</h2>
       </header>
+
+      <Section id="explorer" title="Using the explorer">
+        <ul className="list-disc space-y-1.5 pl-6">
+          <li>
+            <strong>Filters</strong> on the left narrow the list. Each filter in use shows as a
+            chip above the results: press a chip to remove that filter, or{" "}
+            <strong>Clear all</strong> to start over.
+          </li>
+          <li>
+            Games with <strong>fewer than 10 Steam reviews</strong> are hidden at first, because
+            Steam gives them no rating. The line above the results says how many are hidden, and{" "}
+            <strong>Show them</strong> brings them back. Searching by name always includes them.
+          </li>
+          <li>
+            <strong>Sort</strong> by pressing a column heading in the table (press again to
+            reverse it), or with <strong>Sort by</strong> in the cards view.
+          </li>
+          <li>
+            Switch between <strong>Table</strong> and <strong>Cards</strong> above the results.{" "}
+            <a href="#settings" className="text-link hover:text-link-hover">Settings</a> chooses
+            which filters and table columns are shown.
+          </li>
+          <li>
+            Open a game for its own page: <strong>Play</strong> and{" "}
+            <strong>Open in Steam</strong> (both need the Steam app on this computer),
+            screenshots, and more games from the same developer.
+          </li>
+          <li>
+            The app remembers your last filters and sort in this browser. The page address holds
+            them too, so you can bookmark a view.
+          </li>
+        </ul>
+      </Section>
+
+      <Section id="sync" title="Syncing your library">
+        <p>
+          Sync library reads the list of games you own from Steam, then fetches
+          store details and reviews for games that are new to the app and for
+          games whose store data is more than 30 days old. That takes about 3
+          seconds per game, so the first sync of a big library can take a while;
+          later ones are quicker. Syncing only happens when you press the button.
+        </p>
+        <p>
+          A <span className="label-caps rounded-md bg-accent px-1.5 py-0.5 text-on-accent">New</span> badge
+          marks games released in the last six months.
+        </p>
+      </Section>
 
       <Section title="Why can't the app read my library?">
         <p>
@@ -99,10 +147,8 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
             The first time the app starts without a key, it asks for one and saves
             it in your computer's keychain (Windows Credential Manager, or GNOME
             Keyring or KWallet on Linux). Without a keychain it goes in{" "}
-            <code>settings.json</code> in the app's data folder instead. Running from
-            source, you can instead put <code>STEAM_API_KEY=…</code> in the{" "}
-            <code>.env</code> file, which wins over the saved key, and restart the
-            app (<code>make dev</code>).
+            <code>settings.json</code> in the app's data folder instead. Running the app
+            from source is covered in the project's README.
           </li>
           <li>
             Sign in with the same Steam account the key belongs to and press{" "}
@@ -122,20 +168,6 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
           The same message appears when an account owns no games at all. If your
           settings are right and you own games, wait a few minutes and sync
           again: Steam can take a while to apply a privacy change.
-        </p>
-      </Section>
-
-      <Section id="sync" title="Syncing your library">
-        <p>
-          Sync library reads the list of games you own from Steam, then fetches
-          store details and reviews for games that are new to the app and for
-          games whose store data is more than 30 days old. That takes about 3
-          seconds per game, so the first sync of a big library can take a while;
-          later ones are quicker. Syncing only happens when you press the button.
-        </p>
-        <p>
-          A <span className="label-caps rounded-md bg-accent px-1.5 py-0.5 text-on-accent">New</span> badge
-          marks games released in the last six months.
         </p>
       </Section>
 
