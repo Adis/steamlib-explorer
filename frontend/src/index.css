@@ -388,6 +388,8 @@
   .readable p,
   .readable li {
     max-width: 65ch;
+    /* Avoid a lone word on the last line of a paragraph. */
+    text-wrap: pretty;
   }
 
   /* A sideways strip scrolled by its own buttons (game screenshots). */
