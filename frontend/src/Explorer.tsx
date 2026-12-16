@@ -35,6 +35,7 @@ export default function Explorer() {
   const showHidden = () => setParam("few_reviews", "1");
 
   const sort = params.get("sort") || DEFAULT_SORT;
+  const unplayedOnly = params.get("played") === "false";
   const order = params.get("order");
   const descending = order ? order === "desc" : sort !== "name";
   const page = pageOf(params);
@@ -117,9 +118,15 @@ export default function Explorer() {
 
         {data && data.games.length > 0 && (
           view === "cards" ? (
-            <GamesGrid games={data.games} />
+            <GamesGrid games={data.games} unplayedOnly={unplayedOnly} />
           ) : (
-            <GamesTable games={data.games} sort={sort} descending={descending} onSort={setSort} />
+            <GamesTable
+              games={data.games}
+              sort={sort}
+              descending={descending}
+              onSort={setSort}
+              unplayedOnly={unplayedOnly}
+            />
           )
         )}
 

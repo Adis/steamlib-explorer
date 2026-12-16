@@ -6,19 +6,19 @@ import { steamArtCandidates } from "./steamArt.ts";
 import { formatDate, formatTimeAgo, isNewRelease, NewBadge } from "./ui.tsx";
 
 /** The filtered games as box-art cards, like a shelf. */
-export default function GamesGrid({ games }: { games: Game[] }) {
+export default function GamesGrid({ games, unplayedOnly = false }: { games: Game[]; unplayedOnly?: boolean }) {
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(176px,1fr))] gap-4">
       {games.map((g) => (
         <li key={g.appid}>
-          <GameCard game={g} />
+          <GameCard game={g} unplayedOnly={unplayedOnly} />
         </li>
       ))}
     </ul>
   );
 }
 
-function GameCard({ game }: { game: Game }) {
+function GameCard({ game, unplayedOnly }: { game: Game; unplayedOnly: boolean }) {
   const played = game.playtime_minutes > 0;
   return (
     <a
@@ -32,15 +32,18 @@ function GameCard({ game }: { game: Game }) {
         <Rating game={game} />
 
         <div className="mt-2 space-y-0.5 text-xs text-faint">
-          <p>
-            {played ? (
-              <>
-                <span className="tabular-nums text-fg">{formatHours(game.playtime_minutes)}</span> played
-              </>
-            ) : (
-              "Never played"
-            )}
-          </p>
+          {/* With only unplayed games listed, "Never played" on every card says nothing. */}
+          {(played || !unplayedOnly) && (
+            <p>
+              {played ? (
+                <>
+                  <span className="tabular-nums text-fg">{formatHours(game.playtime_minutes)}</span> played
+                </>
+              ) : (
+                "Never played"
+              )}
+            </p>
+          )}
           {game.last_played_at && (
             <p>
               Last played{" "}
