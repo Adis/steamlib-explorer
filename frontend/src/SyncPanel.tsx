@@ -49,8 +49,6 @@ export default function SyncPanel() {
 
       {stats && stats.games > 0 && <Backlog stats={stats} />}
 
-      {run && (running || run.status === "error") && <Progress run={run} />}
-
       {sync.isError && (
         <ErrorBox className="mt-3">
           {sync.error instanceof ApiError && sync.error.status === 409
@@ -62,7 +60,11 @@ export default function SyncPanel() {
         <ErrorBox className="mt-3">Could not load sync status: {status.error.message}</ErrorBox>
       )}
 
-      {stats && <Stats stats={stats} run={run} />}
+      {/* While a sync runs its progress takes the stats line's place, so the
+          panel keeps its height and the results below don't jump. */}
+      {running ? <Progress run={run?.status === "running" ? run : null} /> : stats && <Stats stats={stats} run={run} />}
+
+      {!running && run?.status === "error" && run.error && <SyncError run={run} />}
 
       {/* Tells screen readers when a sync starts and ends, without reading every progress tick. */}
       <p className="sr-only" aria-live="polite">
@@ -94,15 +96,16 @@ function LastSync({ run }: { run: SyncRun }) {
   );
 }
 
-function Progress({ run }: { run: SyncRun }) {
-  const pct =
-    run.details_total > 0
-      ? Math.round((run.details_fetched / run.details_total) * 100)
-      : run.status === "running"
-        ? 0
-        : 100;
+/**
+ * One line while a sync runs: a thin continuous bar (unlike the backlog's
+ * blocks), what is happening, and the time left. `run` is null in the moment
+ * between pressing Sync and the server reporting the new run.
+ */
+function Progress({ run }: { run: SyncRun | null }) {
+  const pct = run && run.details_total > 0 ? Math.round((run.details_fetched / run.details_total) * 100) : 0;
+  const label = run ? progressLabel(run) : "Starting…";
   return (
-    <div className="mt-4 max-w-3xl">
+    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs tabular-nums text-muted">
       <div
         role="progressbar"
         aria-label="Store details fetched"
@@ -110,29 +113,32 @@ function Progress({ run }: { run: SyncRun }) {
         aria-valuemax={100}
         aria-valuenow={pct}
         // Read out as words ("Store details 120 of 800"), not just a percentage.
-        aria-valuetext={progressLabel(run)}
+        aria-valuetext={label}
+        className="h-1.5 w-48 overflow-hidden rounded-full bg-(--block-off)"
       >
-        <Blocks filled={pct / 100} className={run.status === "error" ? "bg-warn" : "bg-accent"} small />
+        <div className="h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${pct}%` }} />
       </div>
-      <p className="mt-2 flex flex-wrap justify-between gap-x-4 text-sm tabular-nums text-muted">
-        <span>{progressLabel(run)}</span>
-        {run.seconds_left !== null && <span>{formatTimeLeft(run.seconds_left)}</span>}
-      </p>
-      {run.error && (
-        <ErrorBox className="mt-3">
-          {run.error}
-          {/* A run that stops before reading any games is usually a private library. */}
-          {run.games_seen === 0 && (
-            <>
-              {" "}
-              <a href="#help" className="font-medium text-warn-fg underline underline-offset-2 hover:text-fg">
-                How to fix this
-              </a>
-            </>
-          )}
-        </ErrorBox>
-      )}
+      <span>{label}</span>
+      {run?.seconds_left != null && <span className="text-faint">{formatTimeLeft(run.seconds_left)}</span>}
     </div>
+  );
+}
+
+/** Why the last sync stopped, under the stats line. */
+function SyncError({ run }: { run: SyncRun }) {
+  return (
+    <ErrorBox className="mt-3">
+      {run.error}
+      {/* A run that stops before reading any games is usually a private library. */}
+      {run.games_seen === 0 && (
+        <>
+          {" "}
+          <a href="#help" className="font-medium text-warn-fg underline underline-offset-2 hover:text-fg">
+            How to fix this
+          </a>
+        </>
+      )}
+    </ErrorBox>
   );
 }
 
@@ -225,12 +231,12 @@ const BLOCKS = 50;
  * A row of square pixel blocks with the first `filled` share (0 to 1) lit.
  * Decorative: the numbers beside it say the same in words.
  */
-function Blocks({ filled, className, small = false }: { filled: number; className: string; small?: boolean }) {
+function Blocks({ filled, className }: { filled: number; className: string }) {
   const lit = Math.round(Math.min(1, Math.max(0, filled)) * BLOCKS);
   return (
     <div aria-hidden className="grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${BLOCKS}, minmax(0, 1fr))` }}>
       {Array.from({ length: BLOCKS }, (_, i) => (
-        <span key={i} className={`${small ? "h-2" : "h-3"} ${i < lit ? className : "bg-(--block-off)"}`} />
+        <span key={i} className={`h-3 ${i < lit ? className : "bg-(--block-off)"}`} />
       ))}
     </div>
   );
