@@ -216,14 +216,14 @@ function Facts({ game }: { game: Game }) {
       <FactPanel title="Your play">
         {played ? (
           <>
-            <Fact label="Playtime">{formatHours(game.playtime_minutes)}</Fact>
+            <Fact label="Hours played">{formatHours(game.playtime_minutes)}</Fact>
             <Fact label="Last 2 weeks">
               {game.playtime_2weeks_minutes > 0 ? formatHours(game.playtime_2weeks_minutes) : <Faint>–</Faint>}
             </Fact>
             <Fact label="Last played">{game.last_played_at ? formatDate(game.last_played_at) : <Faint>–</Faint>}</Fact>
           </>
         ) : (
-          <Fact label="Playtime">
+          <Fact label="Hours played">
             <Faint>Never played</Faint>
           </Fact>
         )}

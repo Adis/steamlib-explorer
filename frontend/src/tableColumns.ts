@@ -5,10 +5,10 @@
 import { useState } from "react";
 
 export const TABLE_COLUMNS = [
-  { id: "playtime", label: "Playtime" },
-  { id: "recent", label: "2 weeks" },
+  { id: "playtime", label: "Hours played" },
+  { id: "recent", label: "Last 2 weeks" },
   { id: "last_played", label: "Last played" },
-  { id: "review", label: "Reviews" },
+  { id: "review", label: "Steam reviews" },
   { id: "metacritic", label: "Metacritic" },
   { id: "release", label: "Released" },
   { id: "platforms", label: "Platforms" },
