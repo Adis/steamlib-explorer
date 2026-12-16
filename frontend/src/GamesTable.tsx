@@ -78,6 +78,8 @@ const columns = [
     id: "platforms",
     header: "Platforms",
     cell: ({ getValue }) => <Platforms p={getValue()} />,
+    // Narrower windows show platforms in the name cell instead (NameCell).
+    meta: { wideOnly: true },
   }),
 ];
 
@@ -127,7 +129,7 @@ export default function GamesTable({ games, sort, descending, onSort }: Props) {
                     key={h.id}
                     scope="col"
                     aria-sort={sorted ? (sorted === "desc" ? "descending" : "ascending") : undefined}
-                    className={`whitespace-nowrap px-3 py-2.5 font-semibold ${numeric ? "text-right" : ""}`}
+                    className={`whitespace-nowrap px-2 py-2.5 font-semibold xl:px-3 ${numeric ? "text-right" : ""} ${wideOnlyClass(h.column.columnDef.meta)}`}
                   >
                     {sortable ? (
                       <button
@@ -154,7 +156,7 @@ export default function GamesTable({ games, sort, descending, onSort }: Props) {
               {row.getVisibleCells().map((cell) => (
                 <td
                   key={cell.id}
-                  className={`px-3 py-2 align-middle ${isNumeric(cell.column.columnDef.meta) ? "whitespace-nowrap text-right tabular-nums" : ""}`}
+                  className={`px-2 py-2 align-middle xl:px-3 ${isNumeric(cell.column.columnDef.meta) ? "whitespace-nowrap text-right tabular-nums" : ""} ${wideOnlyClass(cell.column.columnDef.meta)}`}
                 >
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}
                 </td>
@@ -169,6 +171,23 @@ export default function GamesTable({ games, sort, descending, onSort }: Props) {
 
 function isNumeric(meta: unknown) {
   return (meta as { numeric?: boolean } | undefined)?.numeric === true;
+}
+
+/** Columns shown only from xl (1280px) up, so the table fits beside the filters. */
+function wideOnlyClass(meta: unknown) {
+  return (meta as { wideOnly?: boolean } | undefined)?.wideOnly ? "hidden xl:table-cell" : "";
+}
+
+/** "Win, Linux": the platforms in words, for the name cell on narrower windows. */
+function platformNames(p: Game["platforms"]) {
+  return [
+    ["Win", p.windows],
+    ["Mac", p.mac],
+    ["Linux", p.linux],
+  ]
+    .filter(([, on]) => on)
+    .map(([label]) => label)
+    .join(", ");
 }
 
 function NameCell({ game }: { game: Game }) {
@@ -193,6 +212,10 @@ function NameCell({ game }: { game: Game }) {
             the column: contain-inline-size keeps this line out of the
             table's width calculation, so the table fits its box. */}
         <div className="truncate text-xs text-faint contain-inline-size" title={game.details_status === "ok" ? game.genres.join(", ") : undefined}>
+          {/* Below xl the Platforms column is hidden; the platforms lead this line. */}
+          {game.details_status === "ok" && platformNames(game.platforms) && (
+            <span className="xl:hidden">{platformNames(game.platforms)} · </span>
+          )}
           {game.details_status === "pending"
             ? "Store details not fetched yet"
             : game.details_status === "unavailable"
