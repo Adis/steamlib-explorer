@@ -16,6 +16,15 @@ export const DEFAULT_SORT = "review";
  */
 export const MIN_REVIEWS = 10;
 
+/**
+ * Whether the list leaves out games with fewer than MIN_REVIEWS reviews. A
+ * name search never does: the rule keeps the Reviews sort honest, and someone
+ * typing a name is looking for that game, however few reviews it has.
+ */
+export function hidesFewReviews(p: UrlParams) {
+  return p.get("few_reviews") !== "1" && !p.get("q")?.trim();
+}
+
 /** Query parameters passed to the backend unchanged. */
 const PASS_THROUGH = [
   "q",
@@ -53,7 +62,7 @@ export function apiParams(p: UrlParams): URLSearchParams {
   for (const [k, v] of p) {
     if (PASS_THROUGH.includes(k) && v.trim() !== "") out.append(k, v);
   }
-  if (p.get("few_reviews") !== "1") out.set("min_reviews", String(MIN_REVIEWS));
+  if (hidesFewReviews(p)) out.set("min_reviews", String(MIN_REVIEWS));
   // Half-typed years are ignored instead of producing a 400.
   const from = p.get("from_year");
   if (from && /^\d{4}$/.test(from)) out.set("released_after", `${from}-01-01`);

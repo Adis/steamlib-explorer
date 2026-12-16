@@ -85,6 +85,9 @@ export default function FilterPanel({ params, setParam, clearFilters }: Props) {
               checked={params.get("few_reviews") === "1"}
               onChange={() => setParam("few_reviews", params.get("few_reviews") === "1" ? null : "1")}
             />
+            {params.get("q")?.trim() && params.get("few_reviews") !== "1" && (
+              <p className="mt-1 text-xs text-faint">Searching by name always includes them.</p>
+            )}
           </div>
         </Group>
       )}
