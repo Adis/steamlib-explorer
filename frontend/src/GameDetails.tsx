@@ -135,6 +135,7 @@ function Overview({ game }: { game: Game }) {
             {isNewRelease(game) && <NewBadge game={game} className="ml-2 align-[0.2em] leading-none" />}
           </h2>
           <Credits game={game} />
+          <Verdict game={game} />
           <StatusNote game={game} />
         </div>
         <Tags values={game.genres} label="Genres" />
@@ -176,6 +177,21 @@ function Overview({ game }: { game: Game }) {
   );
 }
 
+/** Steam's rating right under the title, so the verdict is above the fold. */
+function Verdict({ game }: { game: Game }) {
+  if (game.review_pct === null || !game.review_score_desc) {
+    return <p className="mt-2 text-sm text-faint">No user reviews on Steam</p>;
+  }
+  return (
+    <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-sm">
+      <ReviewLabel pct={game.review_pct}>{game.review_score_desc}</ReviewLabel>
+      <span className="text-muted tabular-nums">
+        {reviewDetail(game)} {game.reviews_total === 1 ? "review" : "reviews"} on Steam
+      </span>
+    </p>
+  );
+}
+
 function StatusNote({ game }: { game: Game }) {
   const note =
     game.details_status === "pending"
@@ -191,28 +207,28 @@ function StatusNote({ game }: { game: Game }) {
 function Facts({ game }: { game: Game }) {
   const played = game.playtime_minutes > 0;
   return (
-    <div className="grid items-stretch gap-6 md:grid-cols-2">
+    // Unplayed, "Your play" is one line: the panel keeps its own height
+    // instead of stretching to match "On Steam".
+    <div className={`grid gap-6 md:grid-cols-2 ${played ? "items-stretch" : "items-start"}`}>
       <FactPanel title="Your play">
-        <Fact label="Playtime">{played ? formatHours(game.playtime_minutes) : <Faint>Never played</Faint>}</Fact>
-        <Fact label="Last 2 weeks">
-          {game.playtime_2weeks_minutes > 0 ? formatHours(game.playtime_2weeks_minutes) : <Faint>–</Faint>}
-        </Fact>
-        <Fact label="Last played">{game.last_played_at ? formatDate(game.last_played_at) : <Faint>–</Faint>}</Fact>
+        {played ? (
+          <>
+            <Fact label="Playtime">{formatHours(game.playtime_minutes)}</Fact>
+            <Fact label="Last 2 weeks">
+              {game.playtime_2weeks_minutes > 0 ? formatHours(game.playtime_2weeks_minutes) : <Faint>–</Faint>}
+            </Fact>
+            <Fact label="Last played">{game.last_played_at ? formatDate(game.last_played_at) : <Faint>–</Faint>}</Fact>
+          </>
+        ) : (
+          <Fact label="Playtime">
+            <Faint>Never played</Faint>
+          </Fact>
+        )}
       </FactPanel>
 
       <FactPanel title="On Steam">
-        <Fact label="Reviews">
-          {game.review_pct !== null && game.review_score_desc ? (
-            <>
-              <ReviewLabel pct={game.review_pct}>{game.review_score_desc}</ReviewLabel>
-              {/* On its own line: inline, the "·" was left hanging when it wrapped. */}
-              <span className="block text-faint">{reviewDetail(game)}</span>
-            </>
-          ) : (
-            <Faint>No user reviews</Faint>
-          )}
-        </Fact>
-        {/* Most games have no Metacritic score: leave the row out then. */}
+        {/* The rating itself sits under the title; Metacritic stays here.
+            Most games have no Metacritic score: leave the row out then. */}
         {game.metacritic_score !== null && (
           <Fact label="Metacritic">
             <Metacritic game={game} />
@@ -234,7 +250,6 @@ function Facts({ game }: { game: Game }) {
             .join(", ") || <Faint>–</Faint>}
         </Fact>
       </FactPanel>
-
     </div>
   );
 }
