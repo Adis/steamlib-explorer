@@ -68,7 +68,7 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
           later ones are quicker. Syncing only happens when you press the button.
         </p>
         <p>
-          A <span className="label-caps rounded-md bg-accent px-1.5 py-0.5 text-on-accent">New</span> badge
+          A <span className="label-caps rounded-md border border-accent bg-surface px-1.5 py-px text-fg">New</span> badge
           marks games released in the last six months.
         </p>
       </Section>
