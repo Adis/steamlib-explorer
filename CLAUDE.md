@@ -60,6 +60,7 @@ CI (`.github/workflows/ci.yml`) runs golangci-lint, `go test ./...` and `npm run
 
 ## Working here
 
+- **Propose first, then code.** Before writing code for a feature or fix, describe the approach (what changes, where, and any trade-offs or options) and wait for the go-ahead. Start coding only once it is agreed.
 - One small, focused PR per change. Describe what the user will see.
 - Steam (`steampowered.com`, `steamcommunity.com`) is often unreachable from sandboxes. Use mocks/testdata (`internal/steam/testdata`) and say when something was not tested against real Steam.
 - Keep the README and the in-app Help page (`Help.tsx`) accurate when behaviour changes; they are written for non-technical users.
