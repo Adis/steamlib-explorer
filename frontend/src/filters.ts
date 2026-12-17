@@ -17,6 +17,13 @@ export const DEFAULT_SORT = "review";
 export const MIN_REVIEWS = 10;
 
 /**
+ * Filters a first visit starts with: Overwhelmingly Positive games, ticked in
+ * the sidebar like any other choice. Once the explorer has a saved view, even
+ * an empty one after Clear all, that view is used instead.
+ */
+export const DEFAULT_VIEW = "review_score=9";
+
+/**
  * Whether the list leaves out games with fewer than MIN_REVIEWS reviews. A
  * name search never does: the rule keeps the Reviews sort honest, and someone
  * typing a name is looking for that game, however few reviews it has.
@@ -177,6 +184,7 @@ function saveLastView(qs: string) {
 /**
  * The address bar's parameters, or, when it has none, the sort, filters and
  * page from the last visit, so reopening the app resumes where you left off.
+ * A first visit gets DEFAULT_VIEW.
  */
 function initialParams(): URLSearchParams {
   const search = window.location.search;
@@ -184,9 +192,9 @@ function initialParams(): URLSearchParams {
     saveLastView(search.slice(1)); // an opened link counts as the last view
     return new URLSearchParams(search);
   }
-  let saved = "";
+  let saved = DEFAULT_VIEW;
   try {
-    saved = localStorage.getItem(LAST_VIEW_KEY) ?? "";
+    saved = localStorage.getItem(LAST_VIEW_KEY) ?? DEFAULT_VIEW;
   } catch {
     // Storage blocked: start from the defaults.
   }

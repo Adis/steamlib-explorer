@@ -31,7 +31,9 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
           <li>
             <strong>Filters</strong> on the left narrow the list. Each filter in use shows as a
             chip above the results: press a chip to remove that filter, or{" "}
-            <strong>Clear all</strong> to start over.
+            <strong>Clear all</strong> to start over. The first time you open the explorer it
+            shows only <strong>Overwhelmingly Positive</strong> games; untick it under Steam
+            reviews to see the rest.
           </li>
           <li>
             Games with <strong>fewer than 10 Steam reviews</strong> are hidden at first, because
