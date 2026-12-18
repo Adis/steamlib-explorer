@@ -58,6 +58,9 @@ func TestOwnedGames(t *testing.T) {
 	if p.AppID != 620 || p.Name != "Portal 2" || p.PlaytimeForever != 1234 || p.Playtime2Weeks != 60 {
 		t.Errorf("unexpected game: %+v", p)
 	}
+	if p.PlaytimeWindows != 1000 || p.PlaytimeMac != 0 || p.PlaytimeLinux != 34 || p.PlaytimeDeck != 200 {
+		t.Errorf("platform minutes = %+v", p)
+	}
 	if p.LastPlayed == nil || p.LastPlayed.Unix() != 1730000000 {
 		t.Errorf("LastPlayed = %v", p.LastPlayed)
 	}

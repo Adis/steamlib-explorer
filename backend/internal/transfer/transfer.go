@@ -49,13 +49,23 @@ var tables = []struct {
 		{"details_raw", `details_raw::text`}, plain("details_status"),
 		ts("details_fetched_at"), ts("reviews_fetched_at"), ts("created_at"), ts("updated_at"),
 	}},
-	{"owned_games", []column{plain("steam_id"), plain("appid"), plain("playtime_forever"), plain("playtime_2weeks"), ts("last_played_at"), ts("synced_at")}},
+	{"owned_games", []column{
+		plain("steam_id"), plain("appid"), plain("playtime_forever"), plain("playtime_2weeks"),
+		plain("playtime_windows"), plain("playtime_mac"), plain("playtime_linux"), plain("playtime_deck"),
+		ts("last_played_at"), ts("synced_at"),
+	}},
 	{"sync_runs", []column{
 		plain("id"), plain("steam_id"), ts("started_at"), ts("finished_at"), plain("status"),
 		plain("games_seen"), plain("details_fetched"), plain("error"), plain("details_total"), ts("details_started_at"),
 	}},
 	{"developer_games", []column{plain("developer"), {"games", `games::text`}, ts("fetched_at")}},
 	{"mcp_tokens", []column{plain("steam_id"), plain("token_hash"), ts("created_at")}},
+	{"playtime_checkpoints", []column{plain("id"), plain("steam_id"), ts("taken_at")}},
+	{"playtime_history", []column{
+		plain("checkpoint_id"), plain("appid"), plain("playtime_forever"), plain("playtime_2weeks"),
+		plain("playtime_windows"), plain("playtime_mac"), plain("playtime_linux"), plain("playtime_deck"),
+		ts("last_played_at"),
+	}},
 }
 
 // Counts is the number of rows copied per table.

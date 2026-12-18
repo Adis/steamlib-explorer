@@ -243,8 +243,10 @@ The schema lives in [`backend/db/postgres/migrations`](backend/db/postgres/migra
 | `users` | person who signed in with Steam | SteamID, name, avatar |
 | `sessions` | login session | hash of the session cookie, expiry |
 | `apps` | Steam app | store details (genres, categories, platforms, price, Metacritic) and review counts, shared by all users |
-| `owned_games` | user + app | playtime and last played date |
+| `owned_games` | user + app | playtime (total, last two weeks, per platform) and last played date |
 | `sync_runs` | sync | status, progress and error of each library sync (one running per user) |
+| `playtime_checkpoints` | sync that read the library | when the playtime totals were read |
+| `playtime_history` | checkpoint + app whose playtime changed | the totals at that checkpoint, so time played between two syncs can be worked out |
 
 In Postgres, genres and categories are `text[]` columns with GIN indexes, so filtering by "has all of these genres" is a single indexed check; SQLite keeps them as JSON arrays and checks them with `json_each`. `apps.review_pct` is a generated column computed by the database from the positive and total review counts.
 
@@ -289,4 +291,4 @@ In Postgres, genres and categories are `text[]` columns with GIN indexes, so fil
 | `order` | `asc` or `desc`; defaults to A to Z for `name` and biggest/newest first for the others. Unknown values sort last |
 | `limit`, `offset` | Page size (1 to 200, default 50) and start |
 
-A sync reads the library with one `GetOwnedGames` call, then fetches store details and reviews for every game whose store data is missing or older than 30 days, about 3 seconds per game (two store requests, 1.5 seconds apart). If Steam starts refusing requests, the sync stops with a message and keeps what it fetched; the next sync continues from there.
+A sync reads the library with one `GetOwnedGames` call and saves a playtime checkpoint (only games whose totals changed get a row, since Steam reports no playtime per year), then fetches store details and reviews for every game whose store data is missing or older than 30 days, about 3 seconds per game (two store requests, 1.5 seconds apart). If Steam starts refusing requests, the sync stops with a message and keeps what it fetched; the next sync continues from there.

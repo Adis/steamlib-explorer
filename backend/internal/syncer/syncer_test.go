@@ -115,6 +115,36 @@ func eachStore(t *testing.T, test func(t *testing.T, q store.Store, exec func(sq
 	})
 }
 
+// Every Refresh records a play time checkpoint, with only the games played
+// since the one before.
+func TestRefreshRecordsPlaytime(t *testing.T) {
+	eachStore(t, func(t *testing.T, q store.Store, _ func(string)) {
+		f := &fakeSteam{games: []steam.OwnedGame{
+			{AppID: 10, Name: "Played", PlaytimeForever: 120, PlaytimeWindows: 100, PlaytimeDeck: 20},
+			{AppID: 20, Name: "Unplayed"},
+		}}
+		s := New(context.Background(), f, q)
+		runToEnd(t, s)
+		f.games[0].PlaytimeForever, f.games[0].PlaytimeDeck = 180, 80
+		runToEnd(t, s)
+		runToEnd(t, s) // nothing played since
+
+		h, err := q.PlaytimeHistory(context.Background(), int64(user))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(h) != 3 || len(h[0].Games) != 1 || len(h[1].Games) != 1 || len(h[2].Games) != 0 {
+			t.Fatalf("history = %+v, want 3 checkpoints with 1, 1 and 0 games", h)
+		}
+		if g := h[1].Games[0]; g.Appid != 10 || g.PlaytimeForever != 180 || g.PlaytimeDeck != 80 || g.PlaytimeWindows != 100 {
+			t.Errorf("second checkpoint = %+v", g)
+		}
+		if g := games(t, q, store.ListGamesParams{})[10]; g.PlaytimeForever != 180 {
+			t.Errorf("owned game = %+v", g)
+		}
+	})
+}
+
 // games lists the user's games by appid.
 func games(t *testing.T, q store.Store, p store.ListGamesParams) map[int64]store.ListGamesRow {
 	t.Helper()

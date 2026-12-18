@@ -25,6 +25,7 @@ func Run(t *testing.T, open func(t *testing.T) store.Store) {
 	t.Run("DeveloperGames", func(t *testing.T) { testDeveloperGames(t, open(t)) })
 	t.Run("MCPTokens", func(t *testing.T) { testMCPTokens(t, open(t)) })
 	t.Run("PlaytimeStats", func(t *testing.T) { testPlaytimeStats(t, open(t)) })
+	t.Run("PlaytimeHistory", func(t *testing.T) { testPlaytimeHistory(t, open(t)) })
 }
 
 func testNameSearchUnicode(t *testing.T, s store.Store) {
@@ -548,5 +549,93 @@ func testPlaytimeStats(t *testing.T, s store.Store) {
 	must(t, err)
 	if empty != (store.LibraryStatsRow{}) {
 		t.Errorf("empty library stats = %+v", empty)
+	}
+}
+
+// Each Refresh adds a checkpoint, keeping only the games whose totals moved,
+// so the time played between two Refreshes can be worked out later.
+func testPlaytimeHistory(t *testing.T, s store.Store) {
+	ctx := context.Background()
+	seed(t, s, []app{
+		{id: 1, name: "Played", owner: 1},
+		{id: 2, name: "Never played", owner: 1},
+		{id: 3, name: "Picked up later", owner: 1},
+		{id: 4, name: "Someone else's", owner: 2},
+	})
+	day := func(d int) time.Time { return time.Date(2026, 1, d, 12, 0, 0, 0, time.UTC) }
+	played := ptr(day(1))
+
+	record := func(user int64, at time.Time, games []store.PlaytimeSample, wantChanged int) {
+		t.Helper()
+		n, err := s.RecordPlaytime(ctx, user, at, games)
+		must(t, err)
+		if n != wantChanged {
+			t.Errorf("RecordPlaytime at %v saved %d games, want %d", at, n, wantChanged)
+		}
+	}
+	// First Refresh: only the played game is kept; never played is implied.
+	record(1, day(1), []store.PlaytimeSample{
+		{Appid: 1, PlaytimeForever: 100, Playtime2weeks: 100, PlaytimeWindows: 60, PlaytimeDeck: 40, LastPlayedAt: played},
+		{Appid: 2},
+		{Appid: 3},
+	}, 1)
+	// Nothing played: an empty checkpoint, but the two weeks figure dropping
+	// is not new play.
+	record(1, day(20), []store.PlaytimeSample{
+		{Appid: 1, PlaytimeForever: 100, PlaytimeWindows: 60, PlaytimeDeck: 40, LastPlayedAt: played},
+		{Appid: 2},
+		{Appid: 3},
+	}, 0)
+	// Another user's Refresh doesn't touch this user's history.
+	record(2, day(21), []store.PlaytimeSample{{Appid: 4, PlaytimeForever: 999}}, 1)
+	// Both played games moved.
+	record(1, day(25), []store.PlaytimeSample{
+		{Appid: 1, PlaytimeForever: 130, Playtime2weeks: 30, PlaytimeWindows: 60, PlaytimeDeck: 70, LastPlayedAt: ptr(day(24))},
+		{Appid: 2},
+		{Appid: 3, PlaytimeForever: 15, Playtime2weeks: 15, PlaytimeLinux: 15, LastPlayedAt: ptr(day(25))},
+	}, 2)
+
+	h, err := s.PlaytimeHistory(ctx, 1)
+	must(t, err)
+	if len(h) != 3 {
+		t.Fatalf("checkpoints = %+v, want 3", h)
+	}
+	for i, want := range []time.Time{day(1), day(20), day(25)} {
+		if !h[i].TakenAt.Equal(want) {
+			t.Errorf("checkpoint %d taken at %v, want %v", i, h[i].TakenAt, want)
+		}
+	}
+	if h[0].ID >= h[1].ID || h[1].ID >= h[2].ID {
+		t.Errorf("checkpoint ids not increasing: %d %d %d", h[0].ID, h[1].ID, h[2].ID)
+	}
+	type got struct {
+		appid, total, recent, win, linux, deck int32
+		last                                   string
+	}
+	flat := func(c store.PlaytimeCheckpoint) []got {
+		out := []got{}
+		for _, g := range c.Games {
+			last := ""
+			if g.LastPlayedAt != nil {
+				last = g.LastPlayedAt.UTC().Format(time.DateOnly)
+			}
+			out = append(out, got{int32(g.Appid), g.PlaytimeForever, g.Playtime2weeks, g.PlaytimeWindows, g.PlaytimeLinux, g.PlaytimeDeck, last})
+		}
+		return out
+	}
+	for i, want := range [][]got{
+		{{1, 100, 100, 60, 0, 40, "2026-01-01"}},
+		{},
+		{{1, 130, 30, 60, 0, 70, "2026-01-24"}, {3, 15, 15, 0, 15, 0, "2026-01-25"}},
+	} {
+		if g := flat(h[i]); !slices.Equal(g, want) {
+			t.Errorf("checkpoint %d games = %+v, want %+v", i, g, want)
+		}
+	}
+
+	none, err := s.PlaytimeHistory(ctx, 99)
+	must(t, err)
+	if len(none) != 0 {
+		t.Errorf("history of a user who never synced = %+v", none)
 	}
 }

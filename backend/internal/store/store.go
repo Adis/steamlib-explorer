@@ -60,6 +60,13 @@ type Store interface {
 	MarkAppDetailsStatus(ctx context.Context, arg MarkAppDetailsStatusParams) error
 	UpdateAppReviews(ctx context.Context, arg UpdateAppReviewsParams) error
 
+	// Play time history, for Game stats. RecordPlaytime saves a checkpoint at
+	// takenAt holding the games whose totals changed since their latest
+	// checkpoint (see ChangedPlaytimes), and returns how many it saved.
+	RecordPlaytime(ctx context.Context, steamID int64, takenAt time.Time, games []PlaytimeSample) (int, error)
+	// PlaytimeHistory returns all of the user's checkpoints, oldest first.
+	PlaytimeHistory(ctx context.Context, steamID int64) ([]PlaytimeCheckpoint, error)
+
 	// Explorer
 	ListGames(ctx context.Context, arg ListGamesParams) ([]ListGamesRow, error)
 	GenreFacets(ctx context.Context, steamID int64) ([]GenreFacetsRow, error)
@@ -147,7 +154,51 @@ type UpsertOwnedGameParams struct {
 	Appid           int64
 	PlaytimeForever int32
 	Playtime2weeks  int32
+	// Minutes per platform; Deck is the Steam Deck.
+	PlaytimeWindows int32
+	PlaytimeMac     int32
+	PlaytimeLinux   int32
+	PlaytimeDeck    int32
 	LastPlayedAt    *time.Time
+}
+
+// PlaytimeSample is a game's play time totals as Steam's library reported
+// them at one moment, in minutes.
+type PlaytimeSample struct {
+	Appid           int64
+	PlaytimeForever int32
+	Playtime2weeks  int32
+	PlaytimeWindows int32
+	PlaytimeMac     int32
+	PlaytimeLinux   int32
+	PlaytimeDeck    int32
+	LastPlayedAt    *time.Time
+}
+
+// PlaytimeCheckpoint is one Refresh's reading of the library. Games holds
+// only the games whose totals changed since their previous checkpoint; a game
+// missing from every earlier checkpoint had never been played.
+type PlaytimeCheckpoint struct {
+	ID      int64
+	TakenAt time.Time
+	Games   []PlaytimeSample
+}
+
+// ChangedPlaytimes returns the games whose totals differ from their latest
+// saved ones, given as latest by appid. A game with no saved totals counts as
+// never played, so unplayed games are left out until someone plays them. The
+// last two weeks and the last played date don't count as a change on their
+// own: they move without any new play time.
+func ChangedPlaytimes(latest map[int64]PlaytimeSample, games []PlaytimeSample) []PlaytimeSample {
+	var out []PlaytimeSample
+	for _, g := range games {
+		l := latest[g.Appid]
+		if g.PlaytimeForever != l.PlaytimeForever || g.PlaytimeWindows != l.PlaytimeWindows ||
+			g.PlaytimeMac != l.PlaytimeMac || g.PlaytimeLinux != l.PlaytimeLinux || g.PlaytimeDeck != l.PlaytimeDeck {
+			out = append(out, g)
+		}
+	}
+	return out
 }
 
 type AppsNeedingDetailsParams struct {

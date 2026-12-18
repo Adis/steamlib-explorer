@@ -60,6 +60,28 @@ type OwnedGame struct {
 	Playtime2weeks  int64
 	LastPlayedAt    sql.NullString
 	SyncedAt        string
+	PlaytimeWindows int64
+	PlaytimeMac     int64
+	PlaytimeLinux   int64
+	PlaytimeDeck    int64
+}
+
+type PlaytimeCheckpoint struct {
+	ID      int64
+	SteamID int64
+	TakenAt string
+}
+
+type PlaytimeHistory struct {
+	CheckpointID    int64
+	Appid           int64
+	PlaytimeForever int64
+	Playtime2weeks  int64
+	PlaytimeWindows int64
+	PlaytimeMac     int64
+	PlaytimeLinux   int64
+	PlaytimeDeck    int64
+	LastPlayedAt    sql.NullString
 }
 
 type Session struct {

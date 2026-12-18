@@ -32,6 +32,7 @@ type Queries interface {
 	FinishSyncRun(ctx context.Context, arg store.FinishSyncRunParams) error
 	EnsureApp(ctx context.Context, arg store.EnsureAppParams) error
 	UpsertOwnedGame(ctx context.Context, arg store.UpsertOwnedGameParams) error
+	RecordPlaytime(ctx context.Context, steamID int64, takenAt time.Time, games []store.PlaytimeSample) (int, error)
 	RemoveOwnedGamesExcept(ctx context.Context, steamID int64, keep []int64) (int64, error)
 	AppsNeedingDetails(ctx context.Context, arg store.AppsNeedingDetailsParams) ([]int64, error)
 	AppsNeedingReviews(ctx context.Context, arg store.AppsNeedingReviewsParams) ([]int64, error)
@@ -127,22 +128,47 @@ func (s *Syncer) refresh(ctx context.Context, log *slog.Logger, runID int64, ste
 	if err != nil {
 		return fmt.Errorf("fetch library: %w", err)
 	}
+	readAt := time.Now()
 	owned := make([]int64, 0, len(games))
+	samples := make([]store.PlaytimeSample, 0, len(games))
 	for _, g := range games {
 		owned = append(owned, g.AppID)
 		if err := s.q.EnsureApp(ctx, store.EnsureAppParams{Appid: g.AppID, Name: g.Name}); err != nil {
 			return fmt.Errorf("save app %d: %w", g.AppID, err)
 		}
-		if err := s.q.UpsertOwnedGame(ctx, store.UpsertOwnedGameParams{
-			SteamID:         int64(steamID),
+		pt := store.PlaytimeSample{
 			Appid:           g.AppID,
 			PlaytimeForever: int32(g.PlaytimeForever),
 			Playtime2weeks:  int32(g.Playtime2Weeks),
+			PlaytimeWindows: int32(g.PlaytimeWindows),
+			PlaytimeMac:     int32(g.PlaytimeMac),
+			PlaytimeLinux:   int32(g.PlaytimeLinux),
+			PlaytimeDeck:    int32(g.PlaytimeDeck),
 			LastPlayedAt:    g.LastPlayed,
+		}
+		samples = append(samples, pt)
+		if err := s.q.UpsertOwnedGame(ctx, store.UpsertOwnedGameParams{
+			SteamID:         int64(steamID),
+			Appid:           g.AppID,
+			PlaytimeForever: pt.PlaytimeForever,
+			Playtime2weeks:  pt.Playtime2weeks,
+			PlaytimeWindows: pt.PlaytimeWindows,
+			PlaytimeMac:     pt.PlaytimeMac,
+			PlaytimeLinux:   pt.PlaytimeLinux,
+			PlaytimeDeck:    pt.PlaytimeDeck,
+			LastPlayedAt:    pt.LastPlayedAt,
 		}); err != nil {
 			return fmt.Errorf("save owned game %d: %w", g.AppID, err)
 		}
 	}
+
+	// Steam only ever reports totals, so keeping them at every Refresh is the
+	// only way to tell later how much was played in a given year or month.
+	changed, err := s.q.RecordPlaytime(ctx, int64(steamID), readAt, samples)
+	if err != nil {
+		return fmt.Errorf("record play time: %w", err)
+	}
+	log.Info("play time recorded", "games_changed", changed)
 
 	// Games Steam no longer lists (refunded, removed from the account) leave
 	// the library. Steam never sends an empty library (that's

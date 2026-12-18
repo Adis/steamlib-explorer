@@ -11,8 +11,15 @@ import (
 type OwnedGame struct {
 	AppID           int64
 	Name            string
-	PlaytimeForever int        // minutes
-	Playtime2Weeks  int        // minutes
+	PlaytimeForever int // minutes
+	Playtime2Weeks  int // minutes
+	// Minutes per platform, all time. Steam counts the Steam Deck apart from
+	// Linux. Games played before Steam tracked platforms can add up to less
+	// than PlaytimeForever.
+	PlaytimeWindows int
+	PlaytimeMac     int
+	PlaytimeLinux   int
+	PlaytimeDeck    int
 	LastPlayed      *time.Time // nil when never played
 }
 
@@ -24,6 +31,10 @@ type ownedGamesResponse struct {
 			Name            string `json:"name"`
 			PlaytimeForever int    `json:"playtime_forever"`
 			Playtime2Weeks  int    `json:"playtime_2weeks"`
+			PlaytimeWindows int    `json:"playtime_windows_forever"`
+			PlaytimeMac     int    `json:"playtime_mac_forever"`
+			PlaytimeLinux   int    `json:"playtime_linux_forever"`
+			PlaytimeDeck    int    `json:"playtime_deck_forever"`
 			RTimeLastPlayed int64  `json:"rtime_last_played"`
 		} `json:"games"`
 	} `json:"response"`
@@ -56,6 +67,10 @@ func (c *Client) OwnedGames(ctx context.Context, steamID uint64) ([]OwnedGame, e
 			Name:            g.Name,
 			PlaytimeForever: g.PlaytimeForever,
 			Playtime2Weeks:  g.Playtime2Weeks,
+			PlaytimeWindows: g.PlaytimeWindows,
+			PlaytimeMac:     g.PlaytimeMac,
+			PlaytimeLinux:   g.PlaytimeLinux,
+			PlaytimeDeck:    g.PlaytimeDeck,
 		}
 		if g.RTimeLastPlayed > 0 {
 			t := time.Unix(g.RTimeLastPlayed, 0).UTC()

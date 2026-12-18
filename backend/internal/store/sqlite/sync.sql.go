@@ -359,11 +359,16 @@ func (q *Queries) UpdateSyncProgress(ctx context.Context, arg UpdateSyncProgress
 }
 
 const upsertOwnedGame = `-- name: UpsertOwnedGame :exec
-INSERT INTO owned_games (steam_id, appid, playtime_forever, playtime_2weeks, last_played_at, synced_at)
-VALUES (?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+INSERT INTO owned_games (steam_id, appid, playtime_forever, playtime_2weeks,
+    playtime_windows, playtime_mac, playtime_linux, playtime_deck, last_played_at, synced_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 ON CONFLICT (steam_id, appid) DO UPDATE SET
     playtime_forever = excluded.playtime_forever,
     playtime_2weeks  = excluded.playtime_2weeks,
+    playtime_windows = excluded.playtime_windows,
+    playtime_mac     = excluded.playtime_mac,
+    playtime_linux   = excluded.playtime_linux,
+    playtime_deck    = excluded.playtime_deck,
     last_played_at   = excluded.last_played_at,
     synced_at        = excluded.synced_at
 `
@@ -373,6 +378,10 @@ type UpsertOwnedGameParams struct {
 	Appid           int64
 	PlaytimeForever int64
 	Playtime2weeks  int64
+	PlaytimeWindows int64
+	PlaytimeMac     int64
+	PlaytimeLinux   int64
+	PlaytimeDeck    int64
 	LastPlayedAt    sql.NullString
 }
 
@@ -382,6 +391,10 @@ func (q *Queries) UpsertOwnedGame(ctx context.Context, arg UpsertOwnedGameParams
 		arg.Appid,
 		arg.PlaytimeForever,
 		arg.Playtime2weeks,
+		arg.PlaytimeWindows,
+		arg.PlaytimeMac,
+		arg.PlaytimeLinux,
+		arg.PlaytimeDeck,
 		arg.LastPlayedAt,
 	)
 	return err
