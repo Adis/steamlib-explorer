@@ -6,6 +6,7 @@
 // at 24px (or 48px). Use those sizes where there is room: the header and the
 // main buttons. Smaller icons are drawn smoothed, which keeps thin lines from
 // breaking up when they fall between screen pixels.
+import analytics from "@hackernoon/pixel-icon-library/icons/SVG/regular/analytics.svg?raw";
 import angleLeft from "@hackernoon/pixel-icon-library/icons/SVG/regular/angle-left.svg?raw";
 import angleRight from "@hackernoon/pixel-icon-library/icons/SVG/regular/angle-right.svg?raw";
 import book from "@hackernoon/pixel-icon-library/icons/SVG/regular/book.svg?raw";
@@ -54,6 +55,7 @@ function pixelIcon(svg: string): Icon {
 }
 
 export const BookIcon = pixelIcon(book);
+export const StatsIcon = pixelIcon(analytics);
 export const CardsIcon = pixelIcon(grid);
 export const CheckIcon = pixelIcon(check);
 export const CloseIcon = pixelIcon(times);

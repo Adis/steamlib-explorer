@@ -5,6 +5,8 @@ export type User = {
   steam_id: string;
   persona_name: string;
   avatar_url: string;
+  /** Unfinished features switched on with FEATURES on the server. */
+  features: string[];
 };
 
 export type SyncRun = {
@@ -177,3 +179,34 @@ export const createMcpToken = () =>
   });
 
 export const deleteMcpToken = () => request<void>("/api/mcp-token", { method: "DELETE" });
+
+export type StatsGame = {
+  appid: number;
+  name: string;
+  header_image: string | null;
+  minutes: number;
+  first_played: boolean;
+  review_score_desc: string | null;
+  review_pct: number | null;
+};
+
+/** Game stats for one period, or all time (from and to null). */
+export type GameStats = {
+  from: string | null;
+  to: string | null; // exclusive
+  tracked_since: string | null; // first sync that recorded play time
+  last_sync: string | null;
+  years: number[]; // newest first
+  library_games: number;
+  minutes: number;
+  games_played: number;
+  first_played: number;
+  platforms: { windows: number; mac: number; linux: number; deck: number };
+  games: StatsGame[];
+  months: { month: string; minutes: number }[]; // YYYY-MM
+  genres: { genre: string; minutes: number }[];
+  last_played: { appid: number; name: string; header_image: string | null; last_played_at: string }[];
+};
+
+/** params: none (all time), year=2025, or from=2025-03&to=2025-09. */
+export const fetchGameStats = (params: URLSearchParams) => request<GameStats>(`/api/stats?${params}`);

@@ -50,3 +50,22 @@ func TestLoad(t *testing.T) {
 		})
 	}
 }
+
+func TestFeatures(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://x")
+	t.Setenv("FEATURES", " Game-Stats, ,other ")
+	cfg, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cfg.Features[GameStats] || !cfg.Features["other"] || len(cfg.Features) != 2 {
+		t.Errorf("Features = %v", cfg.Features)
+	}
+	if got := cfg.Features.List(); len(got) != 2 || got[0] != "game-stats" || got[1] != "other" {
+		t.Errorf("List() = %v", got)
+	}
+	t.Setenv("FEATURES", "")
+	if cfg, _ := Load(); cfg.Features[GameStats] || len(cfg.Features.List()) != 0 {
+		t.Errorf("empty FEATURES = %v", cfg.Features)
+	}
+}

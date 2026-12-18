@@ -3,22 +3,27 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchMe, fetchSetup, logout, type User } from "./api.ts";
 import Explorer from "./Explorer.tsx";
 import GameDetails, { gameIdOf } from "./GameDetails.tsx";
+import GameStats from "./GameStats.tsx";
+import { GAME_STATS, useFeature } from "./features.ts";
 import Help from "./Help.tsx";
 import Settings from "./Settings.tsx";
 import Setup from "./Setup.tsx";
 import SyncPanel from "./SyncPanel.tsx";
 import { ErrorBox } from "./ui.tsx";
 import { focusSearch, useShortcut } from "./shortcuts.ts";
-import { BookIcon, HelpIcon, SettingsIcon, SignOutIcon, type Icon } from "./icons.tsx";
+import { BookIcon, HelpIcon, SettingsIcon, SignOutIcon, StatsIcon, type Icon } from "./icons.tsx";
 
 export default function App() {
   const me = useQuery({ queryKey: ["me"], queryFn: fetchMe });
   const setup = useQuery({ queryKey: ["setup"], queryFn: fetchSetup, staleTime: Infinity });
   const page = useHashPage();
+  // Game stats is unfinished: only with FEATURES=game-stats on the server.
+  const gameStats = useFeature(GAME_STATS);
   // Until a Steam API key is set, the home page is the setup form.
   const needsKey = setup.data?.needs_api_key === true;
   const gameId = gameIdOf(page);
-  const subpage = page === "help" || page === "settings" || gameId !== null;
+  const statsPage = page === "stats" && gameStats;
+  const subpage = page === "help" || page === "settings" || statsPage || gameId !== null;
   const home = !subpage && !needsKey;
   const mainRef = useRef<HTMLElement>(null);
   const firstPage = useRef(true);
@@ -33,10 +38,11 @@ export default function App() {
   // page can offer "Back to <previous game>".
   const gameTrail = useGameTrail(page, gameId);
 
-  // 1, 2 and 3 open Help, the library and Settings, as the Retro DOS theme's
-  // function-key bar shows; "/" goes to the name search.
+  // 1, 2 and 3 open Help, the library and Settings (and 4 Game stats, when
+  // on), as the Retro DOS theme's function-key bar shows; "/" goes to the
+  // name search.
   useShortcut(
-    ["1", "2", "3", "/"],
+    gameStats ? ["1", "2", "3", "4", "/"] : ["1", "2", "3", "/"],
     (key) => {
       if (key === "/") {
         if (focusSearch()) return;
@@ -45,7 +51,7 @@ export default function App() {
         setTimeout(focusSearch, 50);
         return;
       }
-      window.location.hash = { "1": "help", "2": "", "3": "settings" }[key] ?? "";
+      window.location.hash = { "1": "help", "2": "", "3": "settings", "4": "stats" }[key] ?? "";
     },
     me.data != null && !needsKey,
   );
@@ -63,7 +69,13 @@ export default function App() {
     const prev = prevPage.current;
     prevPage.current = page;
     document.title =
-      page === "help" ? "Help · Steamlib Explorer" : page === "settings" ? "Settings · Steamlib Explorer" : "Steamlib Explorer";
+      page === "help"
+        ? "Help · Steamlib Explorer"
+        : page === "settings"
+          ? "Settings · Steamlib Explorer"
+          : page === "stats"
+            ? "Game stats · Steamlib Explorer"
+            : "Steamlib Explorer";
     if (firstPage.current) {
       firstPage.current = false;
       return;
@@ -110,6 +122,9 @@ export default function App() {
           </h1>
           <div className="flex items-center gap-3">
             <nav className="flex items-center gap-1">
+              {gameStats && me.data && (
+                <NavLink href="#stats" icon={StatsIcon} label="Game stats" current={page === "stats"} />
+              )}
               <NavLink href="#help" icon={HelpIcon} label="Help" current={page === "help"} />
               <NavLink href="#settings" icon={SettingsIcon} label="Settings" current={page === "settings"} />
             </nav>
@@ -134,6 +149,8 @@ export default function App() {
           />
         )}
         {gameId !== null && me.data === null && <SignIn />}
+        {statsPage && me.data && <GameStats />}
+        {statsPage && me.data === null && <SignIn />}
         {!subpage && needsKey && <Setup />}
         {home && me.isPending && <p className="text-muted">Loading…</p>}
         {home && me.isError && (
@@ -147,7 +164,7 @@ export default function App() {
           </div>
         )}
       </main>
-      <FunctionKeyBar page={page} />
+      <FunctionKeyBar page={page} gameStats={gameStats && !!me.data} />
     </div>
   );
 }
@@ -177,11 +194,16 @@ function useGameTrail(page: string, gameId: number | null) {
 }
 
 /**
- * The page named in the address bar's #fragment: "help", "settings" or ""
- * (the library). "#help/<section>" is the Help page, opened at that section.
+ * The page named in the address bar's #fragment: "help", "settings", "stats"
+ * or "" (the library). "#help/<section>" is the Help page, opened at that
+ * section; "#stats/<period>" is Game stats for that period.
  */
 function useHashPage() {
-  const read = () => window.location.hash.replace(/^#/, "").replace(/^help\/.*/, "help");
+  const read = () =>
+    window.location.hash
+      .replace(/^#/, "")
+      .replace(/^help\/.*/, "help")
+      .replace(/^stats\/.*/, "stats");
   const [page, setPage] = useState(read);
   useEffect(() => {
     const onChange = () => setPage(read());
@@ -279,11 +301,12 @@ function NavLink({
  * Function-key style bar along the bottom of the screen. Only the Retro DOS
  * theme shows it (index.css); the other themes hide it.
  */
-function FunctionKeyBar({ page }: { page: string }) {
+function FunctionKeyBar({ page, gameStats }: { page: string; gameStats: boolean }) {
   const keys = [
     { n: 1, label: "Help", href: "#help", current: page === "help" },
     { n: 2, label: "Library", href: "#", current: page === "" },
     { n: 3, label: "Settings", href: "#settings", current: page === "settings" },
+    ...(gameStats ? [{ n: 4, label: "Stats", href: "#stats", current: page === "stats" }] : []),
   ];
   return (
     <nav aria-label="Function keys" className="fkey-bar">

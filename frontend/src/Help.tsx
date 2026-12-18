@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { GAME_STATS, useFeature } from "./features.ts";
 
 /** Link to the Help page's section about AI assistants. */
 export const AI_HELP_HREF = "#help/ai-assistants";
@@ -10,6 +11,7 @@ export const AI_HELP_HREF = "#help/ai-assistants";
  * the section with that id.
  */
 export default function Help({ signedIn }: { signedIn: boolean }) {
+  const gameStats = useFeature(GAME_STATS);
   useEffect(() => {
     const id = window.location.hash.split("/")[1];
     if (!id) return;
@@ -173,6 +175,31 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
         </p>
       </Section>
 
+      {gameStats && (
+        <Section id="game-stats" title="Game stats">
+          <p>
+            <a href="#stats" className="text-link hover:text-link-hover">Game stats</a> shows how much
+            you played: all time, in a year, or in a range of months you pick.
+          </p>
+          <p>
+            All time uses the totals Steam reports for each game. Steam doesn't say how many hours
+            you played in a given year, so each sync saves your hours played, and the app counts
+            the difference from one sync to the next. That history starts with your first sync after
+            the update, so years before it show no hours. For those, Game stats lists the games you
+            last played then, since Steam keeps that date.
+          </p>
+          <p>
+            Hours gained between two syncs are spread over the days in between. They stop at the
+            date you last played the game, and the hours Steam lists for the last two weeks go in
+            those two weeks. Syncing about once a month keeps the month view close to the truth.
+          </p>
+          <p>
+            Each sync also saves hours per platform: Windows, macOS, Linux and Steam Deck. Steam
+            counts the Steam Deck apart from Linux.
+          </p>
+        </Section>
+      )}
+
       <Section id="keyboard" title="Keyboard shortcuts">
         <p>Single keys work anywhere except while typing in a box.</p>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
@@ -181,6 +208,7 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
             ["1", "Help"],
             ["2", "Your library"],
             ["3", "Settings"],
+            ...(gameStats ? [["4", "Game stats"]] : []),
             ["[  ]", "Previous and next page of games"],
           ].map(([key, what]) => (
             <div key={key} className="contents">
@@ -196,7 +224,7 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
           ))}
         </dl>
         <p className="text-muted">
-          The Retro DOS theme shows 1, 2 and 3 along the bottom of the screen.
+          The Retro DOS theme shows {gameStats ? "1 to 4" : "1, 2 and 3"} along the bottom of the screen.
         </p>
       </Section>
 
