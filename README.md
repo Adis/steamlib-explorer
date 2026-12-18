@@ -227,6 +227,7 @@ Every incoming request (`msg="api request"`) and every call to Steam (`msg="outg
 | `PORT` | no | `8080` | Port the backend listens on |
 | `LISTEN_HOST` | no | `127.0.0.1` (backend), `localhost` (frontend) | Interface the backend and the Vite frontend listen on; `0.0.0.0` allows other devices (see [Remote access](#remote-access)) |
 | `LOG_DIR` | no | unset (console only) | Folder that also receives every log line, one `YYYY-MM-DD.log` file per day; `make dev LOG=1` sets it to `logs` (in `backend/`) |
+| `FEATURES` | no | unset | Comma-separated unfinished features to switch on while they're being built: `game-stats` (the Game stats page). Released builds leave it unset |
 
 Steam shares a user's owned games and playtime only when their profile's Game details are public, or when the request uses that user's own API key. So the owner of `STEAM_API_KEY` can keep their profile private (even Friends only or Private); everyone else who signs in needs public game details. The in-app **Help** page explains both options.
 
@@ -258,7 +259,8 @@ In Postgres, genres and categories are `text[]` columns with GIN indexes, so fil
 | `GET /auth/steam/login` | Redirects to Steam's sign-in page |
 | `GET /auth/steam/callback` | Steam sends the browser here; verifies the login, creates the session cookie, redirects to `PUBLIC_URL` |
 | `POST /auth/logout` | Ends the session |
-| `GET /api/me` | The signed-in user (`steam_id`, `persona_name`, `avatar_url`), or 401 |
+| `GET /api/me` | The signed-in user (`steam_id`, `persona_name`, `avatar_url`) and the switched-on `features`, or 401 |
+| `GET /api/stats` | Game stats, only with `FEATURES=game-stats`: all time, `?year=2025`, or `?from=2025-03&to=2025-09` (months included, server time zone). Hours per period come from the playtime history recorded at each sync |
 | `POST /api/sync` | Starts a sync of the signed-in user's library (202), or 409 if one is running |
 | `GET /api/sync` | The latest sync (status, games seen, store details fetched of total, error) and library counts |
 | `GET /api/games` | One page of the signed-in user's games with store data, plus `total` matches (filters below) |
