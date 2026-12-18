@@ -5,11 +5,16 @@ VALUES ($1, $2)
 ON CONFLICT (appid) DO NOTHING;
 
 -- name: UpsertOwnedGame :exec
-INSERT INTO owned_games (steam_id, appid, playtime_forever, playtime_2weeks, last_played_at, synced_at)
-VALUES ($1, $2, $3, $4, $5, now())
+INSERT INTO owned_games (steam_id, appid, playtime_forever, playtime_2weeks,
+    playtime_windows, playtime_mac, playtime_linux, playtime_deck, last_played_at, synced_at)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, now())
 ON CONFLICT (steam_id, appid) DO UPDATE SET
     playtime_forever = EXCLUDED.playtime_forever,
     playtime_2weeks  = EXCLUDED.playtime_2weeks,
+    playtime_windows = EXCLUDED.playtime_windows,
+    playtime_mac     = EXCLUDED.playtime_mac,
+    playtime_linux   = EXCLUDED.playtime_linux,
+    playtime_deck    = EXCLUDED.playtime_deck,
     last_played_at   = EXCLUDED.last_played_at,
     synced_at        = now();
 

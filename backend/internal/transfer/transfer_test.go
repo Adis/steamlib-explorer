@@ -76,7 +76,8 @@ func TestPostgresToSQLite(t *testing.T) {
 	must(t, pg.EnsureApp(ctx, store.EnsureAppParams{Appid: 20, Name: "No store page"}))
 	must(t, pg.MarkAppDetailsStatus(ctx, store.MarkAppDetailsStatusParams{Appid: 20, DetailsStatus: "unavailable"}))
 	must(t, pg.EnsureApp(ctx, store.EnsureAppParams{Appid: 30, Name: "Not fetched yet"}))
-	must(t, pg.UpsertOwnedGame(ctx, store.UpsertOwnedGameParams{SteamID: user, Appid: 10, PlaytimeForever: 600, Playtime2weeks: 30, LastPlayedAt: &played}))
+	must(t, pg.UpsertOwnedGame(ctx, store.UpsertOwnedGameParams{SteamID: user, Appid: 10, PlaytimeForever: 600, Playtime2weeks: 30,
+		PlaytimeWindows: 400, PlaytimeDeck: 200, LastPlayedAt: &played}))
 	must(t, pg.UpsertOwnedGame(ctx, store.UpsertOwnedGameParams{SteamID: user, Appid: 20}))
 	must(t, pg.UpsertOwnedGame(ctx, store.UpsertOwnedGameParams{SteamID: user, Appid: 30}))
 	must(t, pg.UpsertOwnedGame(ctx, store.UpsertOwnedGameParams{SteamID: 2, Appid: 10}))
@@ -90,10 +91,17 @@ func TestPostgresToSQLite(t *testing.T) {
 
 	must(t, pg.SaveMCPToken(ctx, user, []byte{9, 8, 7}))
 
+	_, err = pg.RecordPlaytime(ctx, user, played, []store.PlaytimeSample{{Appid: 10, PlaytimeForever: 500, PlaytimeWindows: 500, LastPlayedAt: &played}})
+	must(t, err)
+	_, err = pg.RecordPlaytime(ctx, user, fetched, []store.PlaytimeSample{{Appid: 10, PlaytimeForever: 600, Playtime2weeks: 30, PlaytimeWindows: 400, PlaytimeDeck: 200, LastPlayedAt: &played}})
+	must(t, err)
+
 	lite := openSQLite(t)
 	counts, err := PostgresToSQLite(ctx, pg.Pool(), lite.DB())
 	must(t, err)
-	want := Counts{"users": 2, "sessions": 1, "apps": 3, "owned_games": 4, "sync_runs": 1, "developer_games": 1, "mcp_tokens": 1}
+	want := Counts{"users": 2, "sessions": 1, "apps": 3, "owned_games": 4, "sync_runs": 1, "developer_games": 1, "mcp_tokens": 1,
+		"playtime_checkpoints": 2, "playtime_history": 2,
+	}
 	if !reflect.DeepEqual(counts, want) {
 		t.Errorf("counts = %v, want %v", counts, want)
 	}
@@ -137,6 +145,16 @@ func TestPostgresToSQLite(t *testing.T) {
 		"mcp token created": func(s store.Store) (any, error) {
 			c, err := s.MCPTokenCreatedAt(ctx, user)
 			return *ms(&c), err
+		},
+		"play time history": func(s store.Store) (any, error) {
+			h, err := s.PlaytimeHistory(ctx, user)
+			for i := range h {
+				h[i].TakenAt = *ms(&h[i].TakenAt)
+				for j := range h[i].Games {
+					h[i].Games[j].LastPlayedAt = ms(h[i].Games[j].LastPlayedAt)
+				}
+			}
+			return h, err
 		},
 		"sync run": func(s store.Store) (any, error) {
 			r, err := s.LatestSyncRun(ctx, user)

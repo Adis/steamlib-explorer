@@ -329,6 +329,10 @@ func (s *Store) UpsertOwnedGame(ctx context.Context, arg store.UpsertOwnedGamePa
 		Appid:           arg.Appid,
 		PlaytimeForever: int64(arg.PlaytimeForever),
 		Playtime2weeks:  int64(arg.Playtime2weeks),
+		PlaytimeWindows: int64(arg.PlaytimeWindows),
+		PlaytimeMac:     int64(arg.PlaytimeMac),
+		PlaytimeLinux:   int64(arg.PlaytimeLinux),
+		PlaytimeDeck:    int64(arg.PlaytimeDeck),
 		LastPlayedAt:    nullTime(arg.LastPlayedAt),
 	}))
 }

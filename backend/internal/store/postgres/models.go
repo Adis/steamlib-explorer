@@ -60,6 +60,28 @@ type OwnedGame struct {
 	Playtime2weeks  int32
 	LastPlayedAt    *time.Time
 	SyncedAt        time.Time
+	PlaytimeWindows int32
+	PlaytimeMac     int32
+	PlaytimeLinux   int32
+	PlaytimeDeck    int32
+}
+
+type PlaytimeCheckpoint struct {
+	ID      int64
+	SteamID int64
+	TakenAt time.Time
+}
+
+type PlaytimeHistory struct {
+	CheckpointID    int64
+	Appid           int64
+	PlaytimeForever int32
+	Playtime2weeks  int32
+	PlaytimeWindows int32
+	PlaytimeMac     int32
+	PlaytimeLinux   int32
+	PlaytimeDeck    int32
+	LastPlayedAt    *time.Time
 }
 
 type Session struct {
