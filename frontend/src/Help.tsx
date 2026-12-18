@@ -70,13 +70,6 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
           later ones are quicker. Syncing only happens when you press the button.
         </p>
         <p>
-          Each sync also saves the hours played of every game you played since the
-          last sync, and on which platform. Steam only reports totals, so this
-          history is how the app can tell how much you played in a given year or
-          month. It starts with your first sync after the update and stays in the
-          app's own database.
-        </p>
-        <p>
           A <span className="label-caps rounded-md border border-accent bg-surface px-1.5 py-px text-fg">New</span> badge
           marks games released in the last six months.
         </p>
