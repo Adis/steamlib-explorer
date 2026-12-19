@@ -33,7 +33,6 @@ type Queries interface {
 	EnsureApp(ctx context.Context, arg store.EnsureAppParams) error
 	UpsertOwnedGame(ctx context.Context, arg store.UpsertOwnedGameParams) error
 	RecordPlaytime(ctx context.Context, steamID int64, takenAt time.Time, games []store.PlaytimeSample) (int, error)
-	PlaytimeUsers(ctx context.Context) ([]int64, error)
 	RemoveOwnedGamesExcept(ctx context.Context, steamID int64, keep []int64) (int64, error)
 	AppsNeedingDetails(ctx context.Context, arg store.AppsNeedingDetailsParams) ([]int64, error)
 	AppsNeedingReviews(ctx context.Context, arg store.AppsNeedingReviewsParams) ([]int64, error)
@@ -89,7 +88,7 @@ func (s *Syncer) Start(ctx context.Context, steamID uint64) (int64, error) {
 	return runID, nil
 }
 
-// Wait blocks until every background Refresh and play time check has stopped.
+// Wait blocks until every background Refresh has stopped.
 func (s *Syncer) Wait() { s.wg.Wait() }
 
 func (s *Syncer) done(steamID uint64) {
@@ -125,14 +124,51 @@ func (s *Syncer) run(ctx context.Context, runID int64, steamID uint64) {
 }
 
 func (s *Syncer) refresh(ctx context.Context, log *slog.Logger, runID int64, steamID uint64) error {
-	games, err := s.saveLibrary(ctx, log, steamID)
+	games, err := s.steam.OwnedGames(ctx, steamID)
 	if err != nil {
-		return err
+		return fmt.Errorf("fetch library: %w", err)
 	}
+	readAt := time.Now()
 	owned := make([]int64, 0, len(games))
+	samples := make([]store.PlaytimeSample, 0, len(games))
 	for _, g := range games {
 		owned = append(owned, g.AppID)
+		if err := s.q.EnsureApp(ctx, store.EnsureAppParams{Appid: g.AppID, Name: g.Name}); err != nil {
+			return fmt.Errorf("save app %d: %w", g.AppID, err)
+		}
+		pt := store.PlaytimeSample{
+			Appid:           g.AppID,
+			PlaytimeForever: int32(g.PlaytimeForever),
+			Playtime2weeks:  int32(g.Playtime2Weeks),
+			PlaytimeWindows: int32(g.PlaytimeWindows),
+			PlaytimeMac:     int32(g.PlaytimeMac),
+			PlaytimeLinux:   int32(g.PlaytimeLinux),
+			PlaytimeDeck:    int32(g.PlaytimeDeck),
+			LastPlayedAt:    g.LastPlayed,
+		}
+		samples = append(samples, pt)
+		if err := s.q.UpsertOwnedGame(ctx, store.UpsertOwnedGameParams{
+			SteamID:         int64(steamID),
+			Appid:           g.AppID,
+			PlaytimeForever: pt.PlaytimeForever,
+			Playtime2weeks:  pt.Playtime2weeks,
+			PlaytimeWindows: pt.PlaytimeWindows,
+			PlaytimeMac:     pt.PlaytimeMac,
+			PlaytimeLinux:   pt.PlaytimeLinux,
+			PlaytimeDeck:    pt.PlaytimeDeck,
+			LastPlayedAt:    pt.LastPlayedAt,
+		}); err != nil {
+			return fmt.Errorf("save owned game %d: %w", g.AppID, err)
+		}
 	}
+
+	// Steam only ever reports totals, so keeping them at every Refresh is the
+	// only way to tell later how much was played in a given year or month.
+	changed, err := s.q.RecordPlaytime(ctx, int64(steamID), readAt, samples)
+	if err != nil {
+		return fmt.Errorf("record play time: %w", err)
+	}
+	log.Info("play time recorded", "games_changed", changed)
 
 	// Games Steam no longer lists (refunded, removed from the account) leave
 	// the library. Steam never sends an empty library (that's
@@ -166,115 +202,6 @@ func (s *Syncer) refresh(ctx context.Context, log *slog.Logger, runID int64, ste
 		s.saveProgress(ctx, log, runID, p)
 	}
 	return s.fetchReviews(ctx, log, steamID)
-}
-
-// saveLibrary reads the user's library from Steam, saves each game's play
-// time, and records a play time checkpoint.
-func (s *Syncer) saveLibrary(ctx context.Context, log *slog.Logger, steamID uint64) ([]steam.OwnedGame, error) {
-	games, err := s.steam.OwnedGames(ctx, steamID)
-	if err != nil {
-		return nil, fmt.Errorf("fetch library: %w", err)
-	}
-	readAt := time.Now()
-	samples := make([]store.PlaytimeSample, 0, len(games))
-	for _, g := range games {
-		if err := s.q.EnsureApp(ctx, store.EnsureAppParams{Appid: g.AppID, Name: g.Name}); err != nil {
-			return nil, fmt.Errorf("save app %d: %w", g.AppID, err)
-		}
-		pt := store.PlaytimeSample{
-			Appid:           g.AppID,
-			PlaytimeForever: int32(g.PlaytimeForever),
-			Playtime2weeks:  int32(g.Playtime2Weeks),
-			PlaytimeWindows: int32(g.PlaytimeWindows),
-			PlaytimeMac:     int32(g.PlaytimeMac),
-			PlaytimeLinux:   int32(g.PlaytimeLinux),
-			PlaytimeDeck:    int32(g.PlaytimeDeck),
-			LastPlayedAt:    g.LastPlayed,
-		}
-		samples = append(samples, pt)
-		if err := s.q.UpsertOwnedGame(ctx, store.UpsertOwnedGameParams{
-			SteamID:         int64(steamID),
-			Appid:           g.AppID,
-			PlaytimeForever: pt.PlaytimeForever,
-			Playtime2weeks:  pt.Playtime2weeks,
-			PlaytimeWindows: pt.PlaytimeWindows,
-			PlaytimeMac:     pt.PlaytimeMac,
-			PlaytimeLinux:   pt.PlaytimeLinux,
-			PlaytimeDeck:    pt.PlaytimeDeck,
-			LastPlayedAt:    pt.LastPlayedAt,
-		}); err != nil {
-			return nil, fmt.Errorf("save owned game %d: %w", g.AppID, err)
-		}
-	}
-
-	// Steam only ever reports totals, so keeping them at every read is the
-	// only way to tell later how much was played on a given day or month.
-	changed, err := s.q.RecordPlaytime(ctx, int64(steamID), readAt, samples)
-	if err != nil {
-		return nil, fmt.Errorf("record play time: %w", err)
-	}
-	log.Info("play time recorded", "games_changed", changed)
-	return games, nil
-}
-
-// CheckPlaytime reads the user's library once and records a play time
-// checkpoint, without the store details and reviews a Refresh fetches: one
-// Steam call. It does nothing while the user's Refresh runs, which records
-// one anyway.
-func (s *Syncer) CheckPlaytime(ctx context.Context, steamID uint64) error {
-	s.mu.Lock()
-	if s.running[steamID] {
-		s.mu.Unlock()
-		return nil
-	}
-	s.running[steamID] = true
-	s.mu.Unlock()
-	defer s.done(steamID)
-	_, err := s.saveLibrary(ctx, slog.With("steam_id", steamID, "check", "playtime"), steamID)
-	return err
-}
-
-// StartPlaytimeChecks runs CheckPlaytime in the background for every user
-// with recorded play time, first after `first`, then every `every`, until
-// the Syncer's context ends (Wait waits for it too). Steam reports only
-// totals per game, so these regular readings are what let Game stats tell
-// which day the hours were played. enabled is asked before each round:
-// without a Steam API key there is nothing to read.
-func (s *Syncer) StartPlaytimeChecks(first, every time.Duration, enabled func() bool) {
-	s.wg.Add(1)
-	go func() {
-		defer s.wg.Done()
-		timer := time.NewTimer(first)
-		defer timer.Stop()
-		for {
-			select {
-			case <-s.ctx.Done():
-				return
-			case <-timer.C:
-			}
-			if enabled() {
-				s.checkAll(s.ctx)
-			}
-			timer.Reset(every)
-		}
-	}()
-}
-
-func (s *Syncer) checkAll(ctx context.Context) {
-	users, err := s.q.PlaytimeUsers(ctx)
-	if err != nil {
-		slog.Warn("hourly play time check: list users", "error", err)
-		return
-	}
-	for _, id := range users {
-		if err := s.CheckPlaytime(ctx, uint64(id)); err != nil {
-			// Nothing to show anyone: the next check tries again.
-			slog.Warn("hourly play time check failed", "steam_id", id, "error", err)
-			if stops(err) {
-				return
-			}
-		}
-	}
 }
 
 // fetchReviews stores review summaries for the user's store apps whose

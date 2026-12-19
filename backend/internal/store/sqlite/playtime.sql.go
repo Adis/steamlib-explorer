@@ -192,33 +192,3 @@ func (q *Queries) PlaytimeHistory(ctx context.Context, steamID int64) ([]Playtim
 	}
 	return items, nil
 }
-
-const playtimeUsers = `-- name: PlaytimeUsers :many
-SELECT DISTINCT steam_id
-FROM playtime_checkpoints
-ORDER BY steam_id
-`
-
-// Users with recorded play time: those the hourly check reads.
-func (q *Queries) PlaytimeUsers(ctx context.Context) ([]int64, error) {
-	rows, err := q.db.QueryContext(ctx, playtimeUsers)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []int64{}
-	for rows.Next() {
-		var steam_id int64
-		if err := rows.Scan(&steam_id); err != nil {
-			return nil, err
-		}
-		items = append(items, steam_id)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}

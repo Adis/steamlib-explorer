@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { fetchGameStats, type GameStats as Stats, type StatsGame } from "./api.ts";
-import ActivityTracker from "./ActivityTracker.tsx";
 import { formatHours } from "./GamesTable.tsx";
 import { ErrorBox, formatDate } from "./ui.tsx";
 
@@ -40,14 +39,6 @@ export default function GameStats() {
           {data.minutes > 0 ? (
             <div className="mt-4 space-y-6">
               <Headline stats={data} period={period} />
-              {data.days.length > 0 && (
-                <ActivityTracker
-                  key={periodKey(period)}
-                  days={data.days}
-                  trackedSince={data.tracked_since}
-                  title={period.kind === "year" ? String(period.year) : "last 12 months"}
-                />
-              )}
               {period.kind !== "all" && data.months.length > 1 && <MonthsPanel months={data.months} />}
               <div className="grid items-start gap-6 lg:grid-cols-3">
                 <TopGames key={periodKey(period)} games={data.games} className="lg:col-span-2" />

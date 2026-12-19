@@ -72,9 +72,6 @@ func TestGameStats(t *testing.T) {
 			Minutes    int64             `json:"minutes"`
 			From       *string           `json:"from"`
 			LastPlayed []json.RawMessage `json:"last_played"`
-			Days       []struct {
-				Date string `json:"date"`
-			} `json:"days"`
 		}
 		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
 			t.Fatal(err)
@@ -84,14 +81,6 @@ func TestGameStats(t *testing.T) {
 		}
 		if query == "?year=2025" && (body.From == nil || len(body.LastPlayed) != 1) {
 			t.Errorf("2025 = %+v", body)
-		}
-		// A year's tracker is that year; otherwise the last 12 months.
-		wantDays, first := 365, "2025-03-02" // up to and including today, 1 Mar 2026
-		if query == "?year=2025" {
-			wantDays, first = 365, "2025-01-01"
-		}
-		if len(body.Days) != wantDays || body.Days[0].Date != first {
-			t.Errorf("%q: %d days from %v, want %d from %s", query, len(body.Days), body.Days[:1], wantDays, first)
 		}
 	}
 }

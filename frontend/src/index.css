@@ -407,62 +407,6 @@
     scrollbar-width: thin;
     scrollbar-color: var(--color-line-strong) transparent;
   }
-
-  /* Activity tracker on Game stats (ActivityTracker.tsx): a square per day.
-     The four lit steps mix the theme's accent into the unlit square colour,
-     so every theme gets its own scale. */
-  .activity-grid,
-  .activity-months,
-  .activity-weekdays,
-  .activity-cell {
-    --activity-size: 15px;
-    --activity-gap: 3px;
-    --activity-step: calc(var(--activity-size) + var(--activity-gap));
-  }
-  .activity-grid {
-    grid-template-rows: repeat(7, var(--activity-size));
-    grid-auto-columns: var(--activity-size);
-    gap: var(--activity-gap);
-  }
-  .activity-weekdays {
-    grid-template-rows: repeat(7, var(--activity-size));
-    row-gap: var(--activity-gap);
-    font-size: 10px;
-  }
-  .activity-cell {
-    display: inline-block;
-    width: var(--activity-size);
-    height: var(--activity-size);
-    background: var(--block-off);
-  }
-  .activity-cell[data-level="1"] {
-    background: color-mix(in oklab, var(--color-accent) 35%, var(--block-off));
-  }
-  .activity-cell[data-level="2"] {
-    background: color-mix(in oklab, var(--color-accent) 60%, var(--block-off));
-  }
-  .activity-cell[data-level="3"] {
-    background: color-mix(in oklab, var(--color-accent) 80%, var(--block-off));
-  }
-  .activity-cell[data-level="4"] {
-    background: var(--color-accent);
-  }
-  /* Days before the first reading: nothing is known, so they're faint. */
-  .activity-unrecorded {
-    opacity: 0.4;
-  }
-  /* Rest of the current year. */
-  .activity-cell.activity-future {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--block-off);
-  }
-  .activity-grid .activity-cell:hover {
-    outline: 1px solid var(--color-fg);
-  }
-  .activity-grid .activity-cell:focus-visible {
-    outline: 2px solid var(--color-fg);
-    outline-offset: 1px;
-  }
 }
 
 /*
