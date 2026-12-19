@@ -206,6 +206,8 @@ export type GameStats = {
   months: { month: string; minutes: number }[]; // YYYY-MM
   genres: { genre: string; minutes: number }[];
   last_played: { appid: number; name: string; header_image: string | null; last_played_at: string }[];
+  /** Minutes per day for the activity tracker: the year, or the last 12 months. */
+  days: { date: string; minutes: number }[];
 };
 
 /** params: none (all time), year=2025, or from=2025-03&to=2025-09. */

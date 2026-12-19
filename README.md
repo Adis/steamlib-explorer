@@ -260,7 +260,7 @@ In Postgres, genres and categories are `text[]` columns with GIN indexes, so fil
 | `GET /auth/steam/callback` | Steam sends the browser here; verifies the login, creates the session cookie, redirects to `PUBLIC_URL` |
 | `POST /auth/logout` | Ends the session |
 | `GET /api/me` | The signed-in user (`steam_id`, `persona_name`, `avatar_url`) and the switched-on `features`, or 401 |
-| `GET /api/stats` | Game stats, only with `FEATURES=game-stats`: all time, `?year=2025`, or `?from=2025-03&to=2025-09` (months included, server time zone). Hours per period come from the playtime history recorded at each sync |
+| `GET /api/stats` | Game stats, only with `FEATURES=game-stats`: all time, `?year=2025`, or `?from=2025-03&to=2025-09` (months included, server time zone). Hours per period come from the playtime history recorded at each sync and hourly check. `days` holds minutes per day for the activity tracker: the year asked for, otherwise the last 12 months |
 | `POST /api/sync` | Starts a sync of the signed-in user's library (202), or 409 if one is running |
 | `GET /api/sync` | The latest sync (status, games seen, store details fetched of total, error) and library counts |
 | `GET /api/games` | One page of the signed-in user's games with store data, plus `total` matches (filters below) |

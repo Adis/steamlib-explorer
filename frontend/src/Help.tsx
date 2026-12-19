@@ -201,6 +201,12 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
             close to the truth. While it's closed, the next reading spreads the gap.
           </p>
           <p>
+            The Activity squares show one day each, darker or brighter by how long you played:
+            under 1 hour, 1 to 2, 2 to 4, and 4 hours or more. A year shows that year; All time and
+            custom ranges show the last 12 months. Faint squares are days before your first reading.
+            With the keyboard, Tab into the squares and move with the arrow keys.
+          </p>
+          <p>
             Each reading also saves hours per platform: Windows, macOS, Linux and Steam Deck. Steam
             counts the Steam Deck apart from Linux.
           </p>

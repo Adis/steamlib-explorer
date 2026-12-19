@@ -58,11 +58,19 @@ func gameStats(q StatsQueries, now func() time.Time) http.HandlerFunc {
 			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal error"})
 			return
 		}
+		var stats gamestats.Stats
 		if all {
-			writeJSON(w, http.StatusOK, gamestats.AllTime(games, history, loc))
-			return
+			stats = gamestats.AllTime(games, history, loc)
+		} else {
+			stats = gamestats.ForPeriod(games, history, period, now(), loc)
 		}
-		writeJSON(w, http.StatusOK, gamestats.ForPeriod(games, history, period, now(), loc))
+		// A year's tracker shows that year; the others the last 12 months.
+		year := 0
+		if y := r.URL.Query().Get("year"); y != "" {
+			year = period.From.Year()
+		}
+		stats.Days = gamestats.Daily(history, gamestats.TrackerPeriod(year, now(), loc), loc)
+		writeJSON(w, http.StatusOK, stats)
 	}
 }
 
