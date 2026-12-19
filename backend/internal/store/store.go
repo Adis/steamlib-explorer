@@ -66,6 +66,8 @@ type Store interface {
 	RecordPlaytime(ctx context.Context, steamID int64, takenAt time.Time, games []PlaytimeSample) (int, error)
 	// PlaytimeHistory returns all of the user's checkpoints, oldest first.
 	PlaytimeHistory(ctx context.Context, steamID int64) ([]PlaytimeCheckpoint, error)
+	// PlaytimeUsers lists the users with at least one checkpoint.
+	PlaytimeUsers(ctx context.Context) ([]int64, error)
 
 	// Explorer
 	ListGames(ctx context.Context, arg ListGamesParams) ([]ListGamesRow, error)
