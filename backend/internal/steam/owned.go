@@ -7,6 +7,10 @@ import (
 	"time"
 )
 
+// SteamLaunch is when Steam came out (12 September 2003). A last-played date
+// before it is a placeholder, not a real date.
+var SteamLaunch = time.Date(2003, time.September, 12, 0, 0, 0, 0, time.UTC)
+
 // OwnedGame is one entry of a user's library.
 type OwnedGame struct {
 	AppID           int64
@@ -72,8 +76,10 @@ func (c *Client) OwnedGames(ctx context.Context, steamID uint64) ([]OwnedGame, e
 			PlaytimeLinux:   g.PlaytimeLinux,
 			PlaytimeDeck:    g.PlaytimeDeck,
 		}
-		if g.RTimeLastPlayed > 0 {
-			t := time.Unix(g.RTimeLastPlayed, 0).UTC()
+		// Steam sends 0 for never played, and a time close to 0 (early
+		// January 1970) for some games last played before it kept the date.
+		// Anything before Steam launched counts as unknown.
+		if t := time.Unix(g.RTimeLastPlayed, 0).UTC(); !t.Before(SteamLaunch) {
 			og.LastPlayed = &t
 		}
 		games = append(games, og)
