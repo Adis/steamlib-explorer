@@ -30,9 +30,3 @@ FROM playtime_history h
 JOIN playtime_checkpoints c ON c.id = h.checkpoint_id
 WHERE c.steam_id = $1
 ORDER BY h.checkpoint_id, h.appid;
-
--- name: PlaytimeUsers :many
--- Users with recorded play time: those the hourly check reads.
-SELECT DISTINCT steam_id
-FROM playtime_checkpoints
-ORDER BY steam_id;

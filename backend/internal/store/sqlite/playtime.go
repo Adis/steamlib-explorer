@@ -85,8 +85,3 @@ func (s *Store) PlaytimeHistory(ctx context.Context, steamID int64) ([]store.Pla
 	}
 	return out, nil
 }
-
-func (s *Store) PlaytimeUsers(ctx context.Context) ([]int64, error) {
-	ids, err := s.q.PlaytimeUsers(ctx)
-	return ids, mapErr(err)
-}
