@@ -69,6 +69,21 @@ func TestOwnedGames(t *testing.T) {
 	}
 }
 
+func TestOwnedGamesLastPlayedBeforeSteam(t *testing.T) {
+	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"response":{"game_count":2,"games":[{"appid":10,"name":"Counter-Strike","playtime_forever":600,"rtime_last_played":86400},{"appid":20,"name":"Team Fortress Classic","playtime_forever":60,"rtime_last_played":1}]}}`))
+	})
+	games, err := c.OwnedGames(context.Background(), 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range games {
+		if g.LastPlayed != nil {
+			t.Errorf("%s: LastPlayed = %v, want unknown", g.Name, g.LastPlayed)
+		}
+	}
+}
+
 func TestOwnedGamesPrivate(t *testing.T) {
 	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`{"response":{}}`))
