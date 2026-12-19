@@ -101,6 +101,15 @@ type Stats struct {
 	// (periods only). Steam keeps only the latest date, so this works for
 	// years before tracking started too, but says nothing about hours.
 	LastPlayed []LastPlayed `json:"last_played"`
+	// Days is the activity tracker: minutes played per day, oldest first,
+	// over the year asked for, or the last 12 months for all time and
+	// month ranges. See Daily.
+	Days []Day `json:"days"`
+}
+
+type Day struct {
+	Date    string `json:"date"` // YYYY-MM-DD
+	Minutes int64  `json:"minutes"`
 }
 
 // AllTime sums the library's totals as Steam reports them now.
@@ -216,7 +225,7 @@ func ForPeriod(games []store.ListGamesRow, history []store.PlaytimeCheckpoint, p
 }
 
 func base(games []store.ListGamesRow, history []store.PlaytimeCheckpoint, loc *time.Location) Stats {
-	s := Stats{LibraryGames: len(games), Games: []Game{}, Months: []Month{}, Genres: []Genre{}, LastPlayed: []LastPlayed{}}
+	s := Stats{LibraryGames: len(games), Games: []Game{}, Months: []Month{}, Genres: []Genre{}, LastPlayed: []LastPlayed{}, Days: []Day{}}
 	years := map[int]bool{}
 	if len(history) > 0 {
 		first, last := history[0].TakenAt, history[len(history)-1].TakenAt
@@ -348,4 +357,55 @@ func minTime(a, b time.Time) time.Time {
 		return a
 	}
 	return b
+}
+
+// Daily returns the minutes played on each day of p, oldest first, from the
+// recorded checkpoints, in the same way as ForPeriod. Readings an hour
+// apart (while the app runs) put the hours on the right day; a longer gap
+// between readings spreads them over the days in between.
+func Daily(history []store.PlaytimeCheckpoint, p Period, loc *time.Location) []Day {
+	f := p.From.In(loc)
+	start := time.Date(f.Year(), f.Month(), f.Day(), 0, 0, 0, 0, loc)
+	var days []time.Time
+	for d := start; d.Before(p.To); d = d.AddDate(0, 0, 1) {
+		days = append(days, d)
+	}
+	minutes := make([]float64, len(days))
+	prev := map[int64]store.PlaytimeSample{}
+	for i, c := range history {
+		for _, g := range c.Games {
+			before := prev[g.Appid]
+			prev[g.Appid] = g
+			if i == 0 {
+				continue
+			}
+			delta := g.PlaytimeForever - before.PlaytimeForever
+			if delta <= 0 {
+				continue
+			}
+			spans := allocate(float64(delta), float64(min(g.Playtime2weeks, delta)), history[i-1].TakenAt, c.TakenAt, g.LastPlayedAt)
+			from, to := history[i-1].TakenAt, c.TakenAt
+			// Only the days the gap touches.
+			lo := sort.Search(len(days), func(k int) bool { return !days[k].AddDate(0, 0, 1).Before(from) })
+			for k := lo; k < len(days) && !days[k].After(to); k++ {
+				minutes[k] += overlap(spans, days[k], days[k].AddDate(0, 0, 1))
+			}
+		}
+	}
+	out := make([]Day, len(days))
+	for i, d := range days {
+		out[i] = Day{Date: d.Format(time.DateOnly), Minutes: round(minutes[i])}
+	}
+	return out
+}
+
+// TrackerPeriod is the activity tracker's range: the year, or for all time
+// and month ranges (year 0) the 12 months up to and including today.
+func TrackerPeriod(year int, now time.Time, loc *time.Location) Period {
+	if year != 0 {
+		return Year(year, loc)
+	}
+	n := now.In(loc)
+	end := time.Date(n.Year(), n.Month(), n.Day()+1, 0, 0, 0, 0, loc)
+	return Period{From: end.AddDate(-1, 0, 0), To: end}
 }
