@@ -72,6 +72,12 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
           later ones are quicker. Syncing only happens when you press the button.
         </p>
         <p>
+          After your first sync, the app also reads your hours played from Steam once an hour
+          while it's running: one small request, without store details or reviews. Steam only
+          reports total hours per game, so these readings are how the app can tell which days
+          you played.
+        </p>
+        <p>
           A <span className="label-caps rounded-md border border-accent bg-surface px-1.5 py-px text-fg">New</span> badge
           marks games released in the last six months.
         </p>
@@ -183,18 +189,19 @@ export default function Help({ signedIn }: { signedIn: boolean }) {
           </p>
           <p>
             All time uses the totals Steam reports for each game. Steam doesn't say how many hours
-            you played in a given year, so each sync saves your hours played, and the app counts
-            the difference from one sync to the next. That history starts with your first sync after
-            the update, so years before it show no hours. For those, Game stats lists the games you
+            you played in a given year, so the app saves your hours played at each sync and once an
+            hour while it's running, and counts the difference from one reading to the next. That
+            history starts with your first sync after the update, so years before it show no hours. For those, Game stats lists the games you
             last played then, since Steam keeps that date.
           </p>
           <p>
-            Hours gained between two syncs are spread over the days in between. They stop at the
+            Hours gained between two readings are spread over the time in between. They stop at the
             date you last played the game, and the hours Steam lists for the last two weeks go in
-            those two weeks. Syncing about once a month keeps the month view close to the truth.
+            those two weeks. With the app running, readings are an hour apart, so the days are
+            close to the truth. While it's closed, the next reading spreads the gap.
           </p>
           <p>
-            Each sync also saves hours per platform: Windows, macOS, Linux and Steam Deck. Steam
+            Each reading also saves hours per platform: Windows, macOS, Linux and Steam Deck. Steam
             counts the Steam Deck apart from Linux.
           </p>
         </Section>

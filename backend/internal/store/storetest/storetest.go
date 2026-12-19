@@ -633,6 +633,12 @@ func testPlaytimeHistory(t *testing.T, s store.Store) {
 		}
 	}
 
+	users, err := s.PlaytimeUsers(ctx)
+	must(t, err)
+	if !slices.Equal(users, []int64{1, 2}) {
+		t.Errorf("users with play time = %v, want [1 2]", users)
+	}
+
 	none, err := s.PlaytimeHistory(ctx, 99)
 	must(t, err)
 	if len(none) != 0 {

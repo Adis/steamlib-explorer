@@ -294,3 +294,5 @@ In Postgres, genres and categories are `text[]` columns with GIN indexes, so fil
 | `limit`, `offset` | Page size (1 to 200, default 50) and start |
 
 A sync reads the library with one `GetOwnedGames` call and saves a playtime checkpoint (only games whose totals changed get a row, since Steam reports no playtime per year), then fetches store details and reviews for every game whose store data is missing or older than 30 days, about 3 seconds per game (two store requests, 1.5 seconds apart). If Steam starts refusing requests, the sync stops with a message and keeps what it fetched; the next sync continues from there.
+
+While the app runs, it also reads each synced user's library once an hour (one `GetOwnedGames` call, a minute after start and then hourly, skipped while that user's sync runs) and saves a playtime checkpoint, without store details. Steam reports only totals, so these readings let Game stats tell which day hours were played.

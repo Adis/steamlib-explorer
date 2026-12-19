@@ -80,6 +80,10 @@ func Run(ctx context.Context, cfg config.Config, ready func()) error {
 	syncCtx, cancelSyncs := context.WithCancel(context.Background())
 	defer cancelSyncs()
 	refresher := syncer.New(syncCtx, steamClient, queries)
+	// Steam reports only total hours per game, so the app reads them every
+	// hour while it runs (one call per user who has synced) to know which day
+	// they were played. A minute after start leaves the first page load alone.
+	refresher.StartPlaytimeChecks(time.Minute, time.Hour, func() bool { return steamClient.APIKey() != "" })
 
 	srv := &http.Server{
 		Addr: net.JoinHostPort(cfg.ListenHost, strconv.Itoa(cfg.Port)),
