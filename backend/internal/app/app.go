@@ -89,8 +89,8 @@ func Run(ctx context.Context, cfg config.Config, ready func()) error {
 			Setup:      &keySetup{client: steamClient, keys: keys},
 			Developers: &api.DeveloperCache{Search: steamClient, Saved: queries}, Owned: queries,
 			MCP: queries, MCPTokens: queries,
-			Features: cfg.Features.List(), Stats: statsQueries(cfg.Features, queries),
-			UI: webui.Handler(),
+			Stats: queries,
+			UI:    webui.Handler(),
 		})),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
@@ -125,14 +125,4 @@ func Run(ctx context.Context, cfg config.Config, ready func()) error {
 	cancelSyncs()
 	refresher.Wait()
 	return nil
-}
-
-// statsQueries turns on the Game stats API only with FEATURES=game-stats,
-// until the page is released.
-func statsQueries(f config.Features, q store.Store) api.StatsQueries {
-	if !f[config.GameStats] {
-		return nil
-	}
-	slog.Info("feature on", "feature", config.GameStats)
-	return q
 }

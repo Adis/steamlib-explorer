@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 	"time"
 
@@ -29,19 +28,6 @@ func (f *fakeStats) PlaytimeHistory(context.Context, int64) ([]store.PlaytimeChe
 
 func signedIn(r *http.Request) *http.Request {
 	return r.WithContext(auth.WithUser(r.Context(), auth.User{SteamID: 42, PersonaName: "Gamer"}))
-}
-
-func TestMeListsFeatures(t *testing.T) {
-	rec := httptest.NewRecorder()
-	me([]string{"game-stats"})(rec, signedIn(httptest.NewRequest(http.MethodGet, "/api/me", nil)))
-	if body := rec.Body.String(); !strings.Contains(body, `"steam_id":"42"`) || !strings.Contains(body, `"features":["game-stats"]`) {
-		t.Errorf("body = %s", body)
-	}
-	rec = httptest.NewRecorder()
-	me(nil)(rec, signedIn(httptest.NewRequest(http.MethodGet, "/api/me", nil)))
-	if !strings.Contains(rec.Body.String(), `"features":[]`) {
-		t.Errorf("no features: body = %s", rec.Body.String())
-	}
 }
 
 func TestGameStats(t *testing.T) {

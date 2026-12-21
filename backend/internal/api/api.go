@@ -33,11 +33,8 @@ type Deps struct {
 	// and the Settings calls that make its token. Nil leaves both off.
 	MCP       MCPQueries
 	MCPTokens MCPTokens
-	// Features lists the unfinished features switched on (FEATURES); /api/me
-	// tells the frontend, which shows only those.
-	Features []string
 	// Stats turns on GET /api/stats for the Game stats page. Nil leaves it
-	// off (a 404), as while the game-stats feature is switched off.
+	// off (a 404).
 	Stats StatsQueries
 	// UI serves the frontend for every path the routes above do not match.
 	// Nil leaves those paths as 404s.
@@ -71,7 +68,7 @@ func NewRouter(d Deps) http.Handler {
 
 		r.Route("/api", func(r chi.Router) {
 			r.Use(d.Auth.RequireUser)
-			r.Get("/me", me(d.Features))
+			r.Get("/me", auth.Me)
 			r.Post("/sync", startSync(d.Refresher))
 			r.Get("/sync", syncStatus(d.SyncQ))
 			r.Get("/games", listGames(d.Games))

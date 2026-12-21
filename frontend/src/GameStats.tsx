@@ -6,8 +6,7 @@ import { ErrorBox, formatDate } from "./ui.tsx";
 
 /**
  * Game stats page (#stats): hours played all time, in a year (#stats/2025) or
- * in a range of months (#stats/2025-03..2025-09). Behind the game-stats
- * feature until it is released.
+ * in a range of months (#stats/2025-03..2025-09).
  */
 export default function GameStats() {
   const period = usePeriod();

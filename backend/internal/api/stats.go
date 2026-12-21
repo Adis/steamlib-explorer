@@ -18,21 +18,6 @@ type StatsQueries interface {
 	PlaytimeHistory(ctx context.Context, steamID int64) ([]store.PlaytimeCheckpoint, error)
 }
 
-// me handles GET /api/me: the signed-in user, and the unfinished features
-// switched on, so the frontend shows only those.
-func me(features []string) http.HandlerFunc {
-	if features == nil {
-		features = []string{}
-	}
-	return func(w http.ResponseWriter, r *http.Request) {
-		u, _ := auth.UserFrom(r.Context())
-		writeJSON(w, http.StatusOK, struct {
-			auth.User
-			Features []string `json:"features"`
-		}{u, features})
-	}
-}
-
 // gameStats handles GET /api/stats: time played all time (no parameters), in
 // a year (year=2025) or in a range of months (from=2025-03&to=2025-09, both
 // included). Years and months are in the server's time zone, which for the
