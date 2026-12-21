@@ -5,8 +5,6 @@ export type User = {
   steam_id: string;
   persona_name: string;
   avatar_url: string;
-  /** Unfinished features switched on with FEATURES on the server. */
-  features: string[];
 };
 
 export type SyncRun = {

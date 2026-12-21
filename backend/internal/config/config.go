@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/url"
 	"os"
-	"slices"
 	"strconv"
 	"strings"
 
@@ -34,37 +33,6 @@ type Config struct {
 	// per day: <LogDir>/YYYY-MM-DD.log. Unset logs to the console only;
 	// `make dev LOG=1` sets it to backend/logs.
 	LogDir string
-	// Features turns on unfinished features (FEATURES, a comma-separated
-	// list such as "game-stats"). Released builds leave it empty.
-	Features Features
-}
-
-// Features is the set of unfinished features switched on.
-type Features map[string]bool
-
-// GameStats is the Game stats page (hours played by year, range or all time).
-const GameStats = "game-stats"
-
-// List returns the switched-on features, sorted.
-func (f Features) List() []string {
-	out := []string{}
-	for name, on := range f {
-		if on {
-			out = append(out, name)
-		}
-	}
-	slices.Sort(out)
-	return out
-}
-
-func parseFeatures(s string) Features {
-	f := Features{}
-	for _, name := range strings.Split(s, ",") {
-		if name = strings.ToLower(strings.TrimSpace(name)); name != "" {
-			f[name] = true
-		}
-	}
-	return f
 }
 
 func Load() (Config, error) {
@@ -75,7 +43,6 @@ func Load() (Config, error) {
 		SteamAPIKey: os.Getenv("STEAM_API_KEY"),
 		PublicURL:   strings.TrimRight(os.Getenv("PUBLIC_URL"), "/"),
 		LogDir:      os.Getenv("LOG_DIR"),
-		Features:    parseFeatures(os.Getenv("FEATURES")),
 	}
 	if cfg.ListenHost == "" {
 		cfg.ListenHost = "127.0.0.1"

@@ -30,7 +30,7 @@ CI (`.github/workflows/ci.yml`) runs golangci-lint, `go test ./...` and `npm run
 - `backend/internal/transfer` — table-by-table Postgres to SQLite copy.
 - `backend/internal/webui` — embeds `webui/dist`, which `npm run build` writes into (keep `dist/.gitkeep`).
 - `backend/db` — migrations and sqlc queries per engine (`postgres/`, `sqlite/`), embedded via `db/embed.go`; goose applies them on startup.
-- `frontend/src` — React 19 + Vite + TypeScript, TanStack Query/Table, Tailwind v4. Hash routes (`#game/<appid>`, `#help/<section>`, `#settings`) in `App.tsx`; explorer filters live in the URL (`filters.ts`). API client in `api.ts`.
+- `frontend/src` — React 19 + Vite + TypeScript, TanStack Query/Table, Tailwind v4. Hash routes (`#game/<appid>`, `#help/<section>`, `#settings`, `#stats`) in `App.tsx`; explorer filters live in the URL (`filters.ts`). API client in `api.ts`.
 
 ## Database rules
 

@@ -4,7 +4,6 @@ import { fetchMe, fetchSetup, logout, type User } from "./api.ts";
 import Explorer from "./Explorer.tsx";
 import GameDetails, { gameIdOf } from "./GameDetails.tsx";
 import GameStats from "./GameStats.tsx";
-import { GAME_STATS, useFeature } from "./features.ts";
 import Help from "./Help.tsx";
 import Settings from "./Settings.tsx";
 import Setup from "./Setup.tsx";
@@ -17,12 +16,10 @@ export default function App() {
   const me = useQuery({ queryKey: ["me"], queryFn: fetchMe });
   const setup = useQuery({ queryKey: ["setup"], queryFn: fetchSetup, staleTime: Infinity });
   const page = useHashPage();
-  // Game stats is unfinished: only with FEATURES=game-stats on the server.
-  const gameStats = useFeature(GAME_STATS);
   // Until a Steam API key is set, the home page is the setup form.
   const needsKey = setup.data?.needs_api_key === true;
   const gameId = gameIdOf(page);
-  const statsPage = page === "stats" && gameStats;
+  const statsPage = page === "stats";
   const subpage = page === "help" || page === "settings" || statsPage || gameId !== null;
   const home = !subpage && !needsKey;
   const mainRef = useRef<HTMLElement>(null);
@@ -38,11 +35,10 @@ export default function App() {
   // page can offer "Back to <previous game>".
   const gameTrail = useGameTrail(page, gameId);
 
-  // 1, 2 and 3 open Help, the library and Settings (and 4 Game stats, when
-  // on), as the Retro DOS theme's function-key bar shows; "/" goes to the
-  // name search.
+  // 1, 2, 3 and 4 open Help, the library, Settings and Game stats, as the
+  // Retro DOS theme's function-key bar shows; "/" goes to the name search.
   useShortcut(
-    gameStats ? ["1", "2", "3", "4", "/"] : ["1", "2", "3", "/"],
+    ["1", "2", "3", "4", "/"],
     (key) => {
       if (key === "/") {
         if (focusSearch()) return;
@@ -122,7 +118,7 @@ export default function App() {
           </h1>
           <div className="flex items-center gap-3">
             <nav className="flex items-center gap-1">
-              {gameStats && me.data && (
+              {me.data && (
                 <NavLink href="#stats" icon={StatsIcon} label="Game stats" current={page === "stats"} />
               )}
               <NavLink href="#help" icon={HelpIcon} label="Help" current={page === "help"} />
@@ -164,7 +160,7 @@ export default function App() {
           </div>
         )}
       </main>
-      <FunctionKeyBar page={page} gameStats={gameStats && !!me.data} />
+      <FunctionKeyBar page={page} signedIn={!!me.data} />
     </div>
   );
 }
@@ -301,12 +297,12 @@ function NavLink({
  * Function-key style bar along the bottom of the screen. Only the Retro DOS
  * theme shows it (index.css); the other themes hide it.
  */
-function FunctionKeyBar({ page, gameStats }: { page: string; gameStats: boolean }) {
+function FunctionKeyBar({ page, signedIn }: { page: string; signedIn: boolean }) {
   const keys = [
     { n: 1, label: "Help", href: "#help", current: page === "help" },
     { n: 2, label: "Library", href: "#", current: page === "" },
     { n: 3, label: "Settings", href: "#settings", current: page === "settings" },
-    ...(gameStats ? [{ n: 4, label: "Stats", href: "#stats", current: page === "stats" }] : []),
+    ...(signedIn ? [{ n: 4, label: "Stats", href: "#stats", current: page === "stats" }] : []),
   ];
   return (
     <nav aria-label="Function keys" className="fkey-bar">
